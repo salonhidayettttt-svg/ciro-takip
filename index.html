@@ -3,554 +3,274 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personel & Kasa Gelir - Gider Yönetim Sistemi</title>
+    <title>Kolay Gelir - Gider Takibi</title>
     <style>
-        :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --secondary: #475569;
-            --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --bg-color: #f1f5f9;
-            --card-bg: #ffffff;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            line-height: 1.6;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #f1f5f9; color: #1e293b; padding-bottom: 40px; }
 
         header {
-            background-color: #0f172a;
-            color: white;
-            padding: 1.2rem 2rem;
+            background: #0f172a;
+            color: #fff;
+            padding: 15px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             flex-wrap: wrap;
             gap: 10px;
         }
-
-        header h1 {
-            font-size: 1.4rem;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
-
-        .sync-badge {
-            font-size: 0.78rem;
-            padding: 0.25rem 0.65rem;
-            border-radius: 999px;
-            background: rgba(16, 185, 129, 0.18);
-            color: #34d399;
-            border: 1px solid rgba(52, 211, 153, 0.3);
-        }
-
-        .sync-badge.error {
-            background: rgba(239, 68, 68, 0.18);
-            color: #f87171;
-            border-color: rgba(248, 113, 113, 0.3);
-        }
-
-        nav {
-            display: flex;
-            gap: 10px;
-            background: white;
-            padding: 1rem 2rem;
-            border-bottom: 1px solid var(--border-color);
-            flex-wrap: wrap;
-        }
-
-        .nav-btn {
-            padding: 0.6rem 1.2rem;
-            border: none;
-            background: transparent;
-            color: var(--secondary);
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            border-radius: 6px;
-            transition: all 0.2s;
-        }
-
-        .nav-btn:hover {
-            background: var(--bg-color);
-            color: var(--primary);
-        }
-
-        .nav-btn.active {
-            background: var(--primary);
-            color: white;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 0 1.5rem;
-        }
-
-        .section {
-            display: none;
-            animation: fadeIn 0.3s ease-in-out;
-        }
-
-        .section.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .card {
-            background: var(--card-bg);
-            border-radius: 10px;
-            padding: 1.5rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            border: 1px solid var(--border-color);
-        }
-
-        .card h2 {
-            font-size: 1.15rem;
-            margin-bottom: 1.2rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 2px solid var(--bg-color);
-            color: #0f172a;
-        }
-
-        .form-group {
-            margin-bottom: 1rem;
-        }
-
-        label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 0.4rem;
-            color: var(--secondary);
-        }
-
-        input, select {
-            width: 100%;
-            padding: 0.65rem;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.2s;
-            background: white;
-        }
-
-        input:focus, select:focus {
-            border-color: var(--primary);
-        }
+        header h1 { font-size: 1.2rem; }
+        .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .badge-sync { font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; background: #064e3b; color: #6ee7b7; }
+        .badge-sync.err { background: #7f1d1d; color: #fca5a5; }
 
         .btn {
-            width: 100%;
-            padding: 0.75rem;
-            border: none;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: background 0.2s;
-            color: white;
-            background: var(--primary);
+            border: none; border-radius: 8px; padding: 10px 14px;
+            font-weight: 600; cursor: pointer; font-size: 0.92rem; transition: 0.2s;
+        }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-green { background: #10b981; color: #fff; }
+        .btn-green:hover { background: #059669; }
+        .btn-red { background: #ef4444; color: #fff; }
+        .btn-red:hover { background: #dc2626; }
+        .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+        .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; }
+        .btn-ghost:hover { background: rgba(255,255,255,0.24); }
+
+        .wrap { max-width: 1120px; margin: 22px auto; padding: 0 16px; }
+
+        /* Üst Özet Kutuları */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .sum-card {
+            background: #fff; border-radius: 12px; padding: 16px;
+            border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .sum-card small { color: #64748b; font-size: 0.8rem; font-weight: 600; display: block; }
+        .sum-card strong { font-size: 1.45rem; margin-top: 6px; display: block; }
+        .c-green { color: #059669; }
+        .c-red { color: #dc2626; }
+        .c-blue { color: #2563eb; }
+        .masked { color: #94a3b8; letter-spacing: 3px; }
+        .cur { font-size: 0.75em; color: #d97706; margin-left: 3px; }
+
+        /* Ana 2 Kolon */
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+        .box {
+            background: #fff; border-radius: 12px; padding: 18px;
+            border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .box h2 { font-size: 1.05rem; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
+
+        /* Tür Seçim Butonları (Gelir / Gider) */
+        .type-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .type-btn {
+            padding: 11px; border-radius: 8px; border: 2px solid #e2e8f0;
+            background: #f8fafc; font-weight: 700; cursor: pointer; font-size: 0.95rem;
+        }
+        .type-btn.active-gelir { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+        .type-btn.active-gider { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 4px; }
+        .field input, .field select {
+            width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1;
+            border-radius: 8px; font-size: 0.95rem; background: #fff;
         }
 
-        .btn:hover {
-            background: var(--primary-hover);
+        .inline-add { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+        .inline-add input, .inline-add select {
+            flex: 1 1 140px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
         }
 
-        .btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 9px 8px; border-bottom: 1px solid #f1f5f9; text-align: left; font-size: 0.88rem; }
+        th { color: #64748b; font-size: 0.78rem; text-transform: uppercase; }
+        .tag { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+        .tag-gelir { background: #d1fae5; color: #065f46; }
+        .tag-gider { background: #fee2e2; color: #991b1b; }
+        .tag-yetkili { background: #fef3c7; color: #92400e; }
+        .tag-personel { background: #e0e7ff; color: #1e40af; }
 
-        .btn-success { background: var(--success); }
-        .btn-success:hover { background: #059669; }
-        .btn-danger { background: var(--danger); padding: 0.3rem 0.6rem; font-size: 0.8rem; width: auto; }
-        .btn-danger:hover { background: #dc2626; }
-        .btn-outline-light {
-            background: rgba(255,255,255,0.12);
-            color: #e2e8f0;
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 0.4rem 0.85rem;
-            width: auto;
-            font-size: 0.82rem;
+        /* Şifreli Kişi Kartları Bölümü */
+        .lock-box {
+            background: #fff; border-radius: 12px; padding: 24px;
+            border: 1px solid #e2e8f0; text-align: center;
         }
-        .btn-outline-light:hover {
-            background: rgba(255,255,255,0.2);
+        .cards-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px; margin-top: 14px;
         }
-
-        .stat-box {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            color: white;
-            padding: 1.5rem;
-            border-radius: 10px;
-            margin-bottom: 1.5rem;
-            display: flex;
-            justify-content: space-around;
-            flex-wrap: wrap;
-            gap: 1.2rem;
-            text-align: center;
+        .p-card {
+            background: #fff; border-radius: 12px; padding: 16px;
+            border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
-
-        .stat-item span {
-            display: block;
-            font-size: 0.82rem;
-            color: #94a3b8;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-        }
-
-        .stat-item strong {
-            font-size: 1.6rem;
-            color: #38bdf8;
-        }
-
-        .stat-item.income strong { color: #34d399; }
-        .stat-item.expense strong { color: #f87171; }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 1rem;
-        }
-
-        th, td {
-            padding: 0.75rem;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-            font-size: 0.9rem;
-        }
-
-        th {
-            background-color: #f8fafc;
-            color: var(--secondary);
-            font-weight: 600;
-        }
-
-        .badge {
-            padding: 0.25rem 0.6rem;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-
-        .badge-yetkili { background: #fef3c7; color: #b45309; }
-        .badge-personel { background: #e0e7ff; color: #1d4ed8; }
-        .badge-gelir { background: #d1fae5; color: #065f46; }
-        .badge-gider { background: #fee2e2; color: #991b1b; }
-
-        .lock-screen {
-            max-width: 400px;
-            margin: 3rem auto;
-            text-align: center;
-            background: white;
-            padding: 2.5rem 2rem;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-        }
-
-        .lock-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-        }
-
-        .person-card {
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08);
-            border: 1px solid var(--border-color);
-            transition: transform 0.2s;
-        }
-
-        .person-card:hover {
-            transform: translateY(-3px);
-        }
-
-        .person-header {
-            background: #f8fafc;
-            padding: 1.2rem;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .person-header h3 {
-            font-size: 1.1rem;
-            color: #0f172a;
-        }
-
-        .person-body {
-            padding: 1.2rem;
-        }
-
-        .ciro-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.55rem 0;
-            border-bottom: 1px dashed var(--border-color);
-            gap: 8px;
-        }
-
-        .ciro-row:last-child {
-            border-bottom: none;
-        }
-
-        .ciro-label {
-            color: var(--text-muted);
-            font-size: 0.88rem;
-        }
-
-        .ciro-val {
-            font-weight: 700;
-            color: var(--text-main);
-            text-align: right;
-        }
-
-        .ciro-val.income-txt { color: var(--success); }
-        .ciro-val.expense-txt { color: var(--danger); }
-        .ciro-val.highlight {
-            color: var(--primary);
-            font-size: 1.02rem;
-        }
-
-        .alert-error {
-            color: var(--danger);
-            font-size: 0.85rem;
-            margin-top: 0.5rem;
-            display: none;
-        }
-
-        .masked-val {
-            letter-spacing: 3px;
-            color: #94a3b8;
-            font-weight: 700;
-        }
-
-        .currency-tag {
-            font-size: 0.8em;
-            font-weight: 600;
-            color: var(--warning);
-            margin-left: 4px;
-        }
+        .p-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .p-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #f1f5f9; font-size: 0.88rem; }
+        .p-row:last-child { border-bottom: none; font-weight: 700; padding-top: 8px; }
     </style>
 </head>
 <body>
 
 <header>
-    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-        <h1>💼 Personel & Kasa Gelir - Gider Paneli</h1>
-        <span id="dbStatusBadge" class="sync-badge">⏳ Buluta bağlanıyor...</span>
+    <div class="top-actions">
+        <h1>Gelir - Gider Takip</h1>
+        <span id="syncStatus" class="badge-sync">Baglaniyor...</span>
     </div>
-    <div style="display: flex; align-items: center; gap: 12px;">
-        <span style="font-size: 0.85rem; color: #94a3b8;" id="currentDateDisplay"></span>
-        <button id="amountsLockBtn" class="btn btn-outline-light" onclick="toggleAmountsAccess()">🔒 Tutarları Göster</button>
+    <div class="top-actions">
+        <span id="todayLabel" style="font-size: 0.85rem; color: #cbd5e1;"></span>
+        <button id="toggleMoneyBtn" class="btn btn-ghost btn-sm" onclick="toggleMoney()">Tutarlari Goster</button>
     </div>
 </header>
 
-<nav>
-    <button class="nav-btn active" onclick="switchTab('gunluk', this)">1. Günlük Gelir & Gider</button>
-    <button class="nav-btn" onclick="switchTab('personel', this)">2. Personel & Yetkili Yönetimi</button>
-    <button class="nav-btn" onclick="switchTab('raporlar', this)">3. Kişi Kartları & Aylık Rapor 🔒</button>
-</nav>
+<div class="wrap">
 
-<div class="container">
-
-    <!-- SEKME 1: GÜNLÜK GELİR / GİDER & KASA DURUMU -->
-    <div id="tab-gunluk" class="section active">
-        <div class="stat-box">
-            <div class="stat-item income">
-                <span>Bu Ay Toplam Gelir</span>
-                <strong id="kasa-ay-gelir">••••</strong>
-            </div>
-            <div class="stat-item expense">
-                <span>Bu Ay Toplam Gider</span>
-                <strong id="kasa-ay-gider">••••</strong>
-            </div>
-            <div class="stat-item">
-                <span>Bugünkü Net Kasa</span>
-                <strong id="kasa-bugun-net">••••</strong>
-            </div>
-            <div class="stat-item">
-                <span>Genel Net Kasa</span>
-                <strong id="kasa-genel-net">••••</strong>
-            </div>
+    <!-- 1. BASIT KASA OZETI -->
+    <div class="summary-grid">
+        <div class="sum-card">
+            <small>BUGUN GELIR</small>
+            <strong id="sumTodayGelir" class="c-green">••••</strong>
         </div>
-
-        <div class="grid-2">
-            <!-- Gelir / Gider Ekleme Formu -->
-            <div class="card">
-                <h2>➕ Günlük Gelir / Gider Kaydı</h2>
-                <form id="txForm" onsubmit="addTransaction(event)">
-                    <div class="form-group">
-                        <label>İşlem Türü</label>
-                        <select id="txTypeSelect" required>
-                            <option value="gelir">Gelir (+)</option>
-                            <option value="gider">Gider (-)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Personel / Yetkili Seçin</label>
-                        <select id="txPersonSelect" required>
-                            <option value="">-- Kişi Seçiniz --</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Tarih</label>
-                        <input type="date" id="txDateInput" required>
-                    </div>
-                    <div class="form-group">
-                        <label id="txAmountLabel">Tutar</label>
-                        <input type="number" id="txAmountInput" step="0.01" min="0.01" placeholder="Örn: 1500" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Açıklama (İsteğe Bağlı)</label>
-                        <input type="text" id="txNoteInput" placeholder="Örn: Kasa satışı, malzeme alımı, avans">
-                    </div>
-                    <button type="submit" id="addTxBtn" class="btn btn-success">Kaydı Kasaya Ekle</button>
-                </form>
-            </div>
-
-            <!-- Son İşlemler Listesi -->
-            <div class="card">
-                <h2>📋 Son Gelir & Gider Hareketleri</h2>
-                <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Tarih</th>
-                                <th>Tür / İsim</th>
-                                <th>Tutar</th>
-                                <th>İşlem</th>
-                            </tr>
-                        </thead>
-                        <tbody id="recentTransactionsList">
-                            <tr><td colspan="4" style="text-align:center; color:#94a3b8;">Veriler yükleniyor...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+        <div class="sum-card">
+            <small>BUGUN GIDER</small>
+            <strong id="sumTodayGider" class="c-red">••••</strong>
+        </div>
+        <div class="sum-card">
+            <small>BU AY NET KASA</small>
+            <strong id="sumMonthNet" class="c-blue">••••</strong>
+        </div>
+        <div class="sum-card">
+            <small>GENEL NET KASA</small>
+            <strong id="sumTotalNet">••••</strong>
         </div>
     </div>
 
-    <!-- SEKME 2: PERSONEL VE YETKİLİ EKLEME -->
-    <div id="tab-personel" class="section">
-        <div class="grid-2">
-            <div class="card">
-                <h2>👤 Yeni Kişi Ekle</h2>
-                <form id="personForm" onsubmit="addPerson(event)">
-                    <div class="form-group">
-                        <label>Ad Soyad</label>
-                        <input type="text" id="personNameInput" placeholder="Örn: Ahmet Yılmaz" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Görevi / Unvanı</label>
-                        <select id="personRoleSelect" required>
-                            <option value="Personel">Personel</option>
-                            <option value="Yetkili">Yetkili</option>
-                        </select>
-                    </div>
-                    <button type="submit" id="addPersonBtn" class="btn">Sisteme Kaydet</button>
-                </form>
-            </div>
+    <!-- 2. GELIR / GIDER GIRISI + KISI EKLEME -->
+    <div class="main-grid">
 
-            <div class="card">
-                <h2>👥 Kayıtlı Personel ve Yetkililer</h2>
-                <div style="overflow-x: auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Ad Soyad</th>
-                                <th>Rol</th>
-                                <th>İşlem</th>
-                            </tr>
-                        </thead>
-                        <tbody id="personListTable">
-                            <tr><td colspan="3" style="text-align:center; color:#94a3b8;">Veriler yükleniyor...</td></tr>
-                        </tbody>
-                    </table>
+        <!-- Hizli Gelir / Gider Formu -->
+        <div class="box">
+            <h2>Gelir / Gider Ekle</h2>
+            <form onsubmit="saveEntry(event)">
+                <div class="type-switch">
+                    <button type="button" id="btnTypeGelir" class="type-btn active-gelir" onclick="setType('gelir')">+ GELIR</button>
+                    <button type="button" id="btnTypeGider" class="type-btn" onclick="setType('gider')">- GIDER</button>
                 </div>
-            </div>
-        </div>
-    </div>
+                <input type="hidden" id="entryType" value="gelir">
 
-    <!-- SEKME 3: ŞİFRE KORUMALI AYLIK / HAFTALIK / YILLIK KİŞİ KARTLARI -->
-    <div id="tab-raporlar" class="section">
-        
-        <div id="passwordGate" class="lock-screen">
-            <div class="lock-icon">🔐</div>
-            <h2 style="margin-bottom: 0.5rem;">Yetkili Erişimi Gerekli</h2>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
-                Kişilere özel haftalık, aylık ve yıllık gelir-gider kartlarını görüntülemek için şifreyi giriniz.
-            </p>
-            <form onsubmit="verifyPassword(event)">
-                <div class="form-group">
-                    <input type="password" id="reportPasswordInput" placeholder="Şifreyi giriniz..." required style="text-align: center; letter-spacing: 2px;">
-                    <div id="passwordError" class="alert-error">Hatalı şifre! Lütfen tekrar deneyin.</div>
+                <div class="field">
+                    <label>Kisi</label>
+                    <select id="entryPerson" required>
+                        <option value="">-- Kisi Secin --</option>
+                    </select>
                 </div>
-                <button type="submit" class="btn">Kilidi Aç ve Görüntüle</button>
+
+                <div class="field">
+                    <label>Tarih</label>
+                    <input type="date" id="entryDate" required>
+                </div>
+
+                <div class="field">
+                    <label id="amountLabel">Tutar</label>
+                    <input type="number" id="entryAmount" step="0.01" min="0.01" placeholder="Orn: 500" required>
+                </div>
+
+                <div class="field">
+                    <label>Aciklama (Istege Bagli)</label>
+                    <input type="text" id="entryNote" placeholder="Orn: Cay/kahve, malzeme, satis">
+                </div>
+
+                <button type="submit" id="saveEntryBtn" class="btn btn-green" style="width:100%;">Kaydet</button>
             </form>
         </div>
 
-        <div id="protectedReports" style="display: none;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px;">
-                <h2>📊 Kişiye Özel Gelir - Gider Kartları</h2>
-                <button class="btn btn-danger" onclick="lockReports()">🔒 Ekranı Kilitle</button>
-            </div>
+        <!-- Personel / Yetkili Ekleme + Liste -->
+        <div class="box">
+            <h2>Personel ve Yetkililer</h2>
+            <form class="inline-add" onsubmit="savePerson(event)">
+                <input type="text" id="personName" placeholder="Ad Soyad" required>
+                <select id="personRole">
+                    <option value="Personel">Personel</option>
+                    <option value="Yetkili">Yetkili</option>
+                </select>
+                <button type="submit" id="savePersonBtn" class="btn btn-primary">Ekle</button>
+            </form>
 
-            <div id="personCardsContainer" class="grid-3">
-                <!-- Kişi kartları buraya gelecek -->
-            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>Tur</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="personTable">
+                    <tr><td colspan="3" style="color:#94a3b8;">Yukleniyor...</td></tr>
+                </tbody>
+            </table>
         </div>
 
+    </div>
+
+    <!-- 3. SON HAREKETLER (AYNI GUN BIRDEN FAZLA GIDER HEPSI BURADA) -->
+    <div class="box" style="margin-bottom: 22px;">
+        <h2>Son Hareketler</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Kisi</th>
+                        <th>Tur</th>
+                        <th>Aciklama</th>
+                        <th>Tutar</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="txTable">
+                    <tr><td colspan="6" style="color:#94a3b8;">Yukleniyor...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 4. SIFRELI KISI KARTLARI (HAFTALIK / AYLIK / YILLIK) -->
+    <div class="box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <h2>Kisi Kartlari (Haftalik - Aylik - Yillik)</h2>
+            <button id="lockCardsBtn" class="btn btn-red btn-sm" style="display:none;" onclick="lockCards()">Kilitle</button>
+        </div>
+
+        <div id="cardsLockScreen" class="lock-box" style="margin-top:12px;">
+            <p style="color:#475569; margin-bottom:12px; font-size:0.9rem;">
+                Kisilerin haftalik, aylik ve yillik gelir-gider ozetini gormek icin sifreyi girin.
+            </p>
+            <form onsubmit="unlockCards(event)" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+                <input type="password" id="cardsPassInput" placeholder="Sifre" required style="padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; text-align:center;">
+                <button type="submit" class="btn btn-primary">Ac</button>
+            </form>
+            <div id="cardsPassErr" style="color:#dc2626; font-size:0.82rem; margin-top:8px; display:none;">Hatali sifre!</div>
+        </div>
+
+        <div id="cardsContent" class="cards-grid" style="display:none;"></div>
     </div>
 
 </div>
 
-<!-- Firebase SDK (Modüler v11) -->
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { 
-        getFirestore, 
-        collection, 
-        addDoc, 
-        deleteDoc, 
-        doc, 
-        onSnapshot, 
-        query, 
-        orderBy 
+    import {
+        getFirestore, collection, addDoc, deleteDoc, doc,
+        onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -565,414 +285,305 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const ACCESS_PASS = "45097202470";
-    let isUnlocked = false;
-    let isAmountsVisible = false;
+    const PASS = "45097202470";
+    let showMoney = false;
+    let cardsUnlocked = false;
+    let people = [];
+    let entries = [];
 
-    let personnel = [];
-    let transactions = [];
-
-    const statusBadge = document.getElementById('dbStatusBadge');
-
-    window.addEventListener('DOMContentLoaded', () => {
-        const today = new Date().toISOString().split('T')[0];
-        document.getElementById('txDateInput').value = today;
-        
-        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-        document.getElementById('currentDateDisplay').innerText = new Date().toLocaleDateString('tr-TR', options);
-
-        const qPersonnel = query(collection(db, "personnel"), orderBy("createdAt", "asc"));
-        onSnapshot(qPersonnel, (snapshot) => {
-            personnel = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-            statusBadge.textContent = "🟢 Bulut Senkronize";
-            statusBadge.classList.remove("error");
-            renderAll();
-        }, (error) => {
-            console.error("Firestore Personel Hatası:", error);
-            statusBadge.textContent = "🔴 Veritabanı Bağlantı Hatası";
-            statusBadge.classList.add("error");
+    window.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("entryDate").value = new Date().toISOString().split("T")[0];
+        document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("tr-TR", {
+            weekday: "long", year: "numeric", month: "long", day: "numeric"
         });
 
-        const qTransactions = query(collection(db, "transactions"), orderBy("createdAt", "desc"));
-        onSnapshot(qTransactions, (snapshot) => {
-            transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-            statusBadge.textContent = "🟢 Bulut Senkronize";
-            statusBadge.classList.remove("error");
-            renderAll();
-        }, (error) => {
-            console.error("Firestore Hareket Hatası:", error);
-            statusBadge.textContent = "🔴 Veritabanı Bağlantı Hatası";
-            statusBadge.classList.add("error");
+        const badge = document.getElementById("syncStatus");
+
+        onSnapshot(query(collection(db, "personnel"), orderBy("createdAt", "asc")), (snap) => {
+            people = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            badge.textContent = "Bulut Aktif";
+            badge.classList.remove("err");
+            render();
+        }, () => {
+            badge.textContent = "Baglanti Hatasi";
+            badge.classList.add("err");
+        });
+
+        onSnapshot(query(collection(db, "transactions"), orderBy("createdAt", "desc")), (snap) => {
+            entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            badge.textContent = "Bulut Aktif";
+            badge.classList.remove("err");
+            render();
+        }, () => {
+            badge.textContent = "Baglanti Hatasi";
+            badge.classList.add("err");
         });
     });
 
-    window.toggleAmountsAccess = function() {
-        if (isAmountsVisible) {
-            isAmountsVisible = false;
-            updateAmountsUI();
-            renderAll();
+    window.setType = function(type) {
+        document.getElementById("entryType").value = type;
+        const gBtn = document.getElementById("btnTypeGelir");
+        const dBtn = document.getElementById("btnTypeGider");
+        const sBtn = document.getElementById("saveEntryBtn");
+
+        if (type === "gelir") {
+            gBtn.className = "type-btn active-gelir";
+            dBtn.className = "type-btn";
+            sBtn.className = "btn btn-green";
+            sBtn.textContent = "Gelir Kaydet";
+        } else {
+            gBtn.className = "type-btn";
+            dBtn.className = "type-btn active-gider";
+            sBtn.className = "btn btn-red";
+            sBtn.textContent = "Gider Kaydet";
+        }
+    };
+
+    window.toggleMoney = function() {
+        if (showMoney) {
+            showMoney = false;
+            render();
             return;
         }
-
-        const entered = prompt("Tutarları ve para birimlerini görüntülemek için şifreyi giriniz:");
-        if (entered === null) return;
-
-        if (entered === ACCESS_PASS) {
-            isAmountsVisible = true;
-            updateAmountsUI();
-            renderAll();
+        const pin = prompt("Tutarlari gormek icin sifreyi girin:");
+        if (pin === null) return;
+        if (pin === PASS) {
+            showMoney = true;
+            render();
         } else {
-            alert("Hatalı şifre! Tutarlar gizli kalmaya devam edecek.");
+            alert("Hatali sifre!");
         }
     };
 
-    function updateAmountsUI() {
-        const btn = document.getElementById('amountsLockBtn');
-        const amountLabel = document.getElementById('txAmountLabel');
-
-        if (isAmountsVisible) {
-            btn.textContent = "🔓 Tutarları Gizle";
-            amountLabel.textContent = "Tutar (TRY)";
+    window.unlockCards = function(e) {
+        e.preventDefault();
+        const val = document.getElementById("cardsPassInput").value;
+        if (val === PASS) {
+            cardsUnlocked = true;
+            showMoney = true;
+            document.getElementById("cardsPassErr").style.display = "none";
+            document.getElementById("cardsPassInput").value = "";
+            document.getElementById("cardsLockScreen").style.display = "none";
+            document.getElementById("cardsContent").style.display = "grid";
+            document.getElementById("lockCardsBtn").style.display = "inline-block";
+            render();
         } else {
-            btn.textContent = "🔒 Tutarları Göster";
-            amountLabel.textContent = "Tutar";
-        }
-    }
-
-    window.switchTab = function(tabName, clickedBtn) {
-        if (tabName !== 'raporlar') {
-            window.lockReports(false);
-        }
-
-        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-
-        document.getElementById('tab-' + tabName).classList.add('active');
-        if (clickedBtn) {
-            clickedBtn.classList.add('active');
-        }
-
-        if (tabName === 'raporlar' && isUnlocked) {
-            renderPersonCards();
+            document.getElementById("cardsPassErr").style.display = "block";
         }
     };
 
-    function formatAmount(amount, sign = "") {
-        if (!isAmountsVisible) {
-            return `<span class="masked-val">••••</span>`;
-        }
+    window.lockCards = function() {
+        cardsUnlocked = false;
+        showMoney = false;
+        document.getElementById("cardsLockScreen").style.display = "block";
+        document.getElementById("cardsContent").style.display = "none";
+        document.getElementById("lockCardsBtn").style.display = "none";
+        render();
+    };
 
-        const formattedNumber = new Intl.NumberFormat('tr-TR', {
+    function fmt(val, prefix = "") {
+        if (!showMoney) return `<span class="masked">••••</span>`;
+        const num = new Intl.NumberFormat("tr-TR", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
-        }).format(Math.abs(amount));
-
-        const prefix = sign || (amount < 0 ? "-" : "");
-        return `${prefix}${formattedNumber} <span class="currency-tag">TRY</span>`;
+        }).format(Math.abs(val));
+        const sign = prefix || (val < 0 ? "-" : "");
+        return `${sign}${num}<span class="cur">TRY</span>`;
     }
 
-    window.addPerson = async function(e) {
+    window.savePerson = async function(e) {
         e.preventDefault();
-        const name = document.getElementById('personNameInput').value.trim();
-        const role = document.getElementById('personRoleSelect').value;
-        const btn = document.getElementById('addPersonBtn');
-
+        const name = document.getElementById("personName").value.trim();
+        const role = document.getElementById("personRole").value;
+        const btn = document.getElementById("savePersonBtn");
         if (!name) return;
 
         try {
             btn.disabled = true;
-            btn.textContent = "Kaydediliyor...";
-            await addDoc(collection(db, "personnel"), {
-                name: name,
-                role: role,
-                createdAt: Date.now()
-            });
-            document.getElementById('personForm').reset();
-            alert(name + " (" + role + ") sisteme eklendi.");
+            await addDoc(collection(db, "personnel"), { name, role, createdAt: Date.now() });
+            document.getElementById("personName").value = "";
         } catch (err) {
-            console.error(err);
-            alert("Kayıt sırasında hata oluştu!");
+            alert("Kisi eklenemedi.");
         } finally {
             btn.disabled = false;
-            btn.textContent = "Sisteme Kaydet";
         }
     };
 
-    window.deletePerson = async function(id) {
-        if (confirm("Bu kişiyi silmek istediğinize emin misiniz? (Geçmiş hareket kayıtları kasada kalmaya devam edecektir)")) {
-            try {
-                await deleteDoc(doc(db, "personnel", id));
-            } catch (err) {
-                console.error(err);
-                alert("Silme işlemi başarısız oldu.");
-            }
-        }
+    window.removePerson = async function(id) {
+        if (!confirm("Bu kisiyi silmek istiyor musunuz?")) return;
+        await deleteDoc(doc(db, "personnel", id));
     };
 
-    window.addTransaction = async function(e) {
+    window.saveEntry = async function(e) {
         e.preventDefault();
-        const type = document.getElementById('txTypeSelect').value; // "gelir" veya "gider"
-        const personId = document.getElementById('txPersonSelect').value;
-        const date = document.getElementById('txDateInput').value;
-        const amount = parseFloat(document.getElementById('txAmountInput').value);
-        const note = document.getElementById('txNoteInput').value.trim();
-        const btn = document.getElementById('addTxBtn');
+        const type = document.getElementById("entryType").value;
+        const personId = document.getElementById("entryPerson").value;
+        const date = document.getElementById("entryDate").value;
+        const amount = parseFloat(document.getElementById("entryAmount").value);
+        const note = document.getElementById("entryNote").value.trim();
+        const btn = document.getElementById("saveEntryBtn");
 
-        const person = personnel.find(p => p.id === personId);
-        if (!person) {
-            alert("Lütfen geçerli bir kişi seçin!");
-            return;
-        }
+        const person = people.find(p => p.id === personId);
+        if (!person) return alert("Lutfen kisi secin.");
 
         try {
             btn.disabled = true;
-            btn.textContent = "Ekleniyor...";
             await addDoc(collection(db, "transactions"), {
-                type: type,
+                type,
                 personId: person.id,
                 personName: person.name,
                 personRole: person.role,
-                date: date,
-                amount: amount,
-                note: note,
+                date,
+                amount,
+                note,
                 createdAt: Date.now()
             });
-            document.getElementById('txAmountInput').value = '';
-            document.getElementById('txNoteInput').value = '';
+            document.getElementById("entryAmount").value = "";
+            document.getElementById("entryNote").value = "";
         } catch (err) {
-            console.error(err);
-            alert("Kayıt eklenirken hata oluştu!");
+            alert("Kayit eklenemedi.");
         } finally {
             btn.disabled = false;
-            btn.textContent = "Kaydı Kasaya Ekle";
         }
     };
 
-    window.deleteTransaction = async function(id) {
-        if (confirm("Bu hareket kaydını silmek istediğinize emin misiniz?")) {
-            try {
-                await deleteDoc(doc(db, "transactions", id));
-            } catch (err) {
-                console.error(err);
-                alert("Kayıt silinemedi.");
-            }
-        }
+    window.removeEntry = async function(id) {
+        if (!confirm("Bu kaydi silmek istiyor musunuz?")) return;
+        await deleteDoc(doc(db, "transactions", id));
     };
 
-    window.verifyPassword = function(e) {
-        e.preventDefault();
-        const inputPass = document.getElementById('reportPasswordInput').value;
-        const errorEl = document.getElementById('passwordError');
-
-        if (inputPass === ACCESS_PASS) {
-            isUnlocked = true;
-            isAmountsVisible = true;
-            errorEl.style.display = 'none';
-            document.getElementById('passwordGate').style.display = 'none';
-            document.getElementById('protectedReports').style.display = 'block';
-            document.getElementById('reportPasswordInput').value = '';
-            updateAmountsUI();
-            renderKasaAndRecentTx();
-            renderPersonCards();
-        } else {
-            errorEl.style.display = 'block';
-        }
-    };
-
-    window.lockReports = function(resetInput = true) {
-        isUnlocked = false;
-        isAmountsVisible = false;
-        updateAmountsUI();
-        document.getElementById('passwordGate').style.display = 'block';
-        document.getElementById('protectedReports').style.display = 'none';
-        if (resetInput) {
-            document.getElementById('reportPasswordInput').value = '';
-            document.getElementById('passwordError').style.display = 'none';
-        }
-        renderKasaAndRecentTx();
-    };
-
-    function getDateStats(txDateStr) {
+    function getPeriod(dateStr) {
         const now = new Date();
-        const todayStr = now.toISOString().split('T')[0];
-        
-        const txDate = new Date(txDateStr + "T00:00:00");
-        const currentYear = now.getFullYear();
-        const currentMonth = now.getMonth();
-
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(now.getDate() - 7);
-        sevenDaysAgo.setHours(0, 0, 0, 0);
+        const today = now.toISOString().split("T")[0];
+        const d = new Date(dateStr + "T00:00:00");
+        const weekAgo = new Date();
+        weekAgo.setDate(now.getDate() - 7);
+        weekAgo.setHours(0, 0, 0, 0);
 
         return {
-            isToday: txDateStr === todayStr,
-            isThisWeek: txDate >= sevenDaysAgo && txDate <= now,
-            isThisMonth: txDate.getFullYear() === currentYear && txDate.getMonth() === currentMonth,
-            isThisYear: txDate.getFullYear() === currentYear
+            today: dateStr === today,
+            week: d >= weekAgo && d <= now,
+            month: d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(),
+            year: d.getFullYear() === now.getFullYear()
         };
     }
 
-    function renderAll() {
-        updateAmountsUI();
-        renderDropdownAndPersonnelTable();
-        renderKasaAndRecentTx();
-        if (isUnlocked) {
-            renderPersonCards();
-        }
-    }
+    function render() {
+        document.getElementById("toggleMoneyBtn").textContent = showMoney ? "Tutarlari Gizle" : "Tutarlari Goster";
+        document.getElementById("amountLabel").textContent = showMoney ? "Tutar (TRY)" : "Tutar";
 
-    function renderDropdownAndPersonnelTable() {
-        const select = document.getElementById('txPersonSelect');
-        const tbody = document.getElementById('personListTable');
+        // Kisi secimi ve tablosu
+        const sel = document.getElementById("entryPerson");
+        const prevSel = sel.value;
+        sel.innerHTML = `<option value="">-- Kisi Secin --</option>`;
+        const pBody = document.getElementById("personTable");
+        pBody.innerHTML = "";
 
-        const currentSelected = select.value;
-        select.innerHTML = '<option value="">-- Kişi Seçiniz --</option>';
-        tbody.innerHTML = '';
+        if (people.length === 0) {
+            pBody.innerHTML = `<tr><td colspan="3" style="color:#94a3b8;">Henuz kisi yok.</td></tr>`;
+        } else {
+            people.forEach(p => {
+                const opt = document.createElement("option");
+                opt.value = p.id;
+                opt.textContent = `${p.name} (${p.role})`;
+                if (p.id === prevSel) opt.selected = true;
+                sel.appendChild(opt);
 
-        if (personnel.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#94a3b8;">Henüz personel veya yetkili eklenmedi.</td></tr>';
-            return;
-        }
-
-        personnel.forEach(p => {
-            const opt = document.createElement('option');
-            opt.value = p.id;
-            opt.textContent = `${p.name} (${p.role})`;
-            if (p.id === currentSelected) opt.selected = true;
-            select.appendChild(opt);
-
-            const badgeClass = p.role === 'Yetkili' ? 'badge-yetkili' : 'badge-personel';
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td><strong>${p.name}</strong></td>
-                <td><span class="badge ${badgeClass}">${p.role}</span></td>
-                <td><button class="btn btn-danger" onclick="deletePerson('${p.id}')">Sil</button></td>
-            `;
-            tbody.appendChild(tr);
-        });
-    }
-
-    function renderKasaAndRecentTx() {
-        let monthIncome = 0;
-        let monthExpense = 0;
-        let todayNet = 0;
-        let totalNet = 0;
-
-        const tbody = document.getElementById('recentTransactionsList');
-        tbody.innerHTML = '';
-
-        if (transactions.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Henüz gelir veya gider kaydı yapılmadı.</td></tr>';
+                const cls = p.role === "Yetkili" ? "tag-yetkili" : "tag-personel";
+                pBody.innerHTML += `
+                    <tr>
+                        <td><strong>${p.name}</strong></td>
+                        <td><span class="tag ${cls}">${p.role}</span></td>
+                        <td style="text-align:right;"><button class="btn btn-red btn-sm" onclick="removePerson('${p.id}')">Sil</button></td>
+                    </tr>`;
+            });
         }
 
-        transactions.forEach((tx, index) => {
-            const stats = getDateStats(tx.date);
+        // Kasa ozeti ve hareket tablosu
+        let todayGelir = 0, todayGider = 0, monthNet = 0, totalNet = 0;
+        const txBody = document.getElementById("txTable");
+        txBody.innerHTML = "";
+
+        if (entries.length === 0) {
+            txBody.innerHTML = `<tr><td colspan="6" style="color:#94a3b8;">Henuz kayit yok.</td></tr>`;
+        }
+
+        entries.forEach((tx, idx) => {
+            const pr = getPeriod(tx.date);
             const amt = Number(tx.amount) || 0;
-            const isExpense = tx.type === 'gider';
-            const signedAmt = isExpense ? -amt : amt;
+            const isGider = tx.type === "gider";
 
-            totalNet += signedAmt;
-            if (stats.isToday) todayNet += signedAmt;
-            if (stats.isThisMonth) {
-                if (isExpense) monthExpense += amt;
-                else monthIncome += amt;
+            if (isGider) {
+                totalNet -= amt;
+                if (pr.today) todayGider += amt;
+                if (pr.month) monthNet -= amt;
+            } else {
+                totalNet += amt;
+                if (pr.today) todayGelir += amt;
+                if (pr.month) monthNet += amt;
             }
 
-            if (index < 15) {
-                const typeBadge = isExpense
-                    ? `<span class="badge badge-gider">Gider</span>`
-                    : `<span class="badge badge-gelir">Gelir</span>`;
-                const amtColor = isExpense ? "var(--danger)" : "var(--success)";
-                const sign = isExpense ? "-" : "+";
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${tx.date.split('-').reverse().join('.')}</td>
-                    <td>
-                        ${typeBadge} <strong>${tx.personName}</strong>
-                        ${tx.note ? `<br><small style="color:#64748b;">${tx.note}</small>` : ''}
-                    </td>
-                    <td style="color: ${amtColor}; font-weight: 600;">${formatAmount(amt, sign)}</td>
-                    <td><button class="btn btn-danger" onclick="deleteTransaction('${tx.id}')">Sil</button></td>
-                `;
-                tbody.appendChild(tr);
+            if (idx < 30) {
+                txBody.innerHTML += `
+                    <tr>
+                        <td>${tx.date.split("-").reverse().join(".")}</td>
+                        <td><strong>${tx.personName}</strong></td>
+                        <td><span class="tag ${isGider ? "tag-gider" : "tag-gelir"}">${isGider ? "Gider" : "Gelir"}</span></td>
+                        <td style="color:#64748b;">${tx.note || "-"}</td>
+                        <td style="font-weight:700; color:${isGider ? "#dc2626" : "#059669"};">${fmt(amt, isGider ? "-" : "+")}</td>
+                        <td style="text-align:right;"><button class="btn btn-red btn-sm" onclick="removeEntry('${tx.id}')">Sil</button></td>
+                    </tr>`;
             }
         });
 
-        document.getElementById('kasa-ay-gelir').innerHTML = formatAmount(monthIncome);
-        document.getElementById('kasa-ay-gider').innerHTML = formatAmount(monthExpense);
-        document.getElementById('kasa-bugun-net').innerHTML = formatAmount(todayNet);
-        document.getElementById('kasa-genel-net').innerHTML = formatAmount(totalNet);
+        document.getElementById("sumTodayGelir").innerHTML = fmt(todayGelir);
+        document.getElementById("sumTodayGider").innerHTML = fmt(todayGider);
+        document.getElementById("sumMonthNet").innerHTML = fmt(monthNet);
+        document.getElementById("sumTotalNet").innerHTML = fmt(totalNet);
+
+        if (cardsUnlocked) {
+            renderCards();
+        }
     }
 
-    function calcPeriodSummary(personId, predicate) {
-        let income = 0;
-        let expense = 0;
-        transactions.filter(t => t.personId === personId).forEach(tx => {
-            if (!predicate || predicate(getDateStats(tx.date))) {
-                const amt = Number(tx.amount) || 0;
-                if (tx.type === 'gider') expense += amt;
-                else income += amt;
+    function sumFor(personId, filterFn) {
+        let gelir = 0, gider = 0;
+        entries.filter(e => e.personId === personId).forEach(e => {
+            if (!filterFn || filterFn(getPeriod(e.date))) {
+                const amt = Number(e.amount) || 0;
+                if (e.type === "gider") gider += amt;
+                else gelir += amt;
             }
         });
-        return { income, expense, net: income - expense };
+        return { gelir, gider, net: gelir - gider };
     }
 
-    function renderPersonCards() {
-        const container = document.getElementById('personCardsContainer');
-        container.innerHTML = '';
+    function renderCards() {
+        const box = document.getElementById("cardsContent");
+        box.innerHTML = "";
 
-        if (personnel.length === 0) {
-            container.innerHTML = '<p style="color: var(--text-muted);">Görüntülenecek kişi bulunamadı. Önce "Personel & Yetkili Yönetimi" sekmesinden kişi ekleyiniz.</p>';
+        if (people.length === 0) {
+            box.innerHTML = `<p style="color:#64748b;">Once kisi ekleyin.</p>`;
             return;
         }
 
-        personnel.forEach(person => {
-            const weekly = calcPeriodSummary(person.id, s => s.isThisWeek);
-            const monthly = calcPeriodSummary(person.id, s => s.isThisMonth);
-            const yearly = calcPeriodSummary(person.id, s => s.isThisYear);
-            const total = calcPeriodSummary(person.id, null);
+        people.forEach(p => {
+            const w = sumFor(p.id, s => s.week);
+            const m = sumFor(p.id, s => s.month);
+            const y = sumFor(p.id, s => s.year);
 
-            const badgeClass = person.role === 'Yetkili' ? 'badge-yetkili' : 'badge-personel';
-
-            const card = document.createElement('div');
-            card.className = 'person-card';
-            card.innerHTML = `
-                <div class="person-header">
-                    <h3>${person.name}</h3>
-                    <span class="badge ${badgeClass}">${person.role}</span>
-                </div>
-                <div class="person-body">
-                    <div class="ciro-row">
-                        <span class="ciro-label">Haftalık (Gelir / Gider):</span>
-                        <span class="ciro-val">
-                            <span class="income-txt">${formatAmount(weekly.income, "+")}</span> / 
-                            <span class="expense-txt">${formatAmount(weekly.expense, "-")}</span>
-                        </span>
+            box.innerHTML += `
+                <div class="p-card">
+                    <div class="p-card-top">
+                        <strong>${p.name}</strong>
+                        <span class="tag ${p.role === "Yetkili" ? "tag-yetkili" : "tag-personel"}">${p.role}</span>
                     </div>
-                    <div class="ciro-row">
-                        <span class="ciro-label">Aylık Gelir:</span>
-                        <span class="ciro-val income-txt">${formatAmount(monthly.income)}</span>
-                    </div>
-                    <div class="ciro-row">
-                        <span class="ciro-label">Aylık Gider:</span>
-                        <span class="ciro-val expense-txt">${formatAmount(monthly.expense)}</span>
-                    </div>
-                    <div class="ciro-row">
-                        <span class="ciro-label">Aylık Net Bakiye:</span>
-                        <span class="ciro-val highlight">${formatAmount(monthly.net)}</span>
-                    </div>
-                    <div class="ciro-row">
-                        <span class="ciro-label">Yıllık Net Bakiye:</span>
-                        <span class="ciro-val">${formatAmount(yearly.net)}</span>
-                    </div>
-                    <div class="ciro-row" style="margin-top: 0.5rem; padding-top: 0.8rem; border-top: 2px solid #f1f5f9;">
-                        <span class="ciro-label"><strong>Genel Net Bakiye:</strong></span>
-                        <span class="ciro-val" style="color: var(--primary);">${formatAmount(total.net)}</span>
-                    </div>
-                </div>
-            `;
-            container.appendChild(card);
+                    <div class="p-row"><span>Haftalik Net</span><span>${fmt(w.net)}</span></div>
+                    <div class="p-row"><span>Aylik Gelir</span><span class="c-green">${fmt(m.gelir)}</span></div>
+                    <div class="p-row"><span>Aylik Gider</span><span class="c-red">${fmt(m.gider)}</span></div>
+                    <div class="p-row"><span>Aylik Net</span><span class="c-blue">${fmt(m.net)}</span></div>
+                    <div class="p-row"><span>Yillik Net</span><span>${fmt(y.net)}</span></div>
+                </div>`;
         });
     }
 </script>
