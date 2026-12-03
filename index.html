@@ -559,3 +559,398 @@
 
     // Sayfa Yüklendiğinde Tarih Ayarı ve Gerçek Zamanlı Firebase Dinleyicileri
     window.addEventListener('DOMContentLoaded', () => {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('ciroDateInput').value = today;
+        
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDateDisplay').innerText = new Date().toLocaleDateString('tr-TR', options);
+
+        // 1. Personel Koleksiyonunu Gerçek Zamanlı Dinle
+        const qPersonnel = query(collection(db, "personnel"), orderBy("createdAt", "asc"));
+        onSnapshot(qPersonnel, (snapshot) => {
+            personnel = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            statusBadge.textContent = "🟢 Bulut Senkronize";
+            statusBadge.classList.remove("error");
+            renderAll();
+        }, (error) => {
+            console.error("Firestore Personel Hatası:", error);
+            statusBadge.textContent = "🔴 Veritabanı Bağlantı Hatası";
+            statusBadge.classList.add("error");
+        });
+
+        // 2. Ciro Hareketleri Koleksiyonunu Gerçek Zamanlı Dinle
+        const qTransactions = query(collection(db, "transactions"), orderBy("createdAt", "desc"));
+        onSnapshot(qTransactions, (snapshot) => {
+            transactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            statusBadge.textContent = "🟢 Bulut Senkronize";
+            statusBadge.classList.remove("error");
+            renderAll();
+        }, (error) => {
+            console.error("Firestore Ciro Hatası:", error);
+            statusBadge.textContent = "🔴 Veritabanı Bağlantı Hatası";
+            statusBadge.classList.add("error");
+        });
+    });
+
+    // Tutar Görünürlüğünü Aç / Kapat (Şifre İster)
+    window.toggleAmountsAccess = function() {
+        if (isAmountsVisible) {
+            isAmountsVisible = false;
+            updateAmountsUI();
+            renderAll();
+            return;
+        }
+
+        const entered = prompt("Tutarları ve para birimlerini görüntülemek için şifreyi giriniz:");
+        if (entered === null) return;
+
+        if (entered === ACCESS_PASS) {
+            isAmountsVisible = true;
+            updateAmountsUI();
+            renderAll();
+        } else {
+            alert("Hatalı şifre! Tutarlar gizli kalmaya devam edecek.");
+        }
+    };
+
+    function updateAmountsUI() {
+        const btn = document.getElementById('amountsLockBtn');
+        const amountLabel = document.getElementById('ciroAmountLabel');
+
+        if (isAmountsVisible) {
+            btn.textContent = "🔓 Tutarları Gizle";
+            amountLabel.textContent = "Kazanç / Ciro Tutarı (TRY)";
+        } else {
+            btn.textContent = "🔒 Tutarları Göster";
+            amountLabel.textContent = "Kazanç / Ciro Tutarı";
+        }
+    }
+
+    // Sekmeler Arası Geçiş
+    window.switchTab = function(tabName, clickedBtn) {
+        if (tabName !== 'raporlar') {
+            window.lockReports(false);
+        }
+
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById('tab-' + tabName).classList.add('active');
+        if (clickedBtn) {
+            clickedBtn.classList.add('active');
+        }
+
+        if (tabName === 'raporlar' && isUnlocked) {
+            renderPersonCards();
+        }
+    };
+
+    // Tutar Formatlama (Şifre girilmeden rakamlar da para birimi de görünmez)
+    function formatAmount(amount, showSign = false) {
+        if (!isAmountsVisible) {
+            return `<span class="masked-val">••••</span>`;
+        }
+
+        const formattedNumber = new Intl.NumberFormat('tr-TR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(amount);
+
+        const prefix = showSign && amount >= 0 ? "+" : "";
+        return `${prefix}${formattedNumber} <span class="currency-tag">TRY</span>`;
+    }
+
+    // Personel / Yetkili Ekleme (Firebase Firestore)
+    window.addPerson = async function(e) {
+        e.preventDefault();
+        const name = document.getElementById('personNameInput').value.trim();
+        const role = document.getElementById('personRoleSelect').value;
+        const btn = document.getElementById('addPersonBtn');
+
+        if (!name) return;
+
+        try {
+            btn.disabled = true;
+            btn.textContent = "Kaydediliyor...";
+            await addDoc(collection(db, "personnel"), {
+                name: name,
+                role: role,
+                createdAt: Date.now()
+            });
+            document.getElementById('personForm').reset();
+            alert(name + " (" + role + ") bulut veritabanına eklendi.");
+        } catch (err) {
+            console.error(err);
+            alert("Kayıt sırasında hata oluştu! Firebase Firestore kurallarını kontrol edin.");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Sisteme Kaydet";
+        }
+    };
+
+    // Personel Silme (Firebase Firestore)
+    window.deletePerson = async function(id) {
+        if (confirm("Bu kişiyi silmek istediğinize emin misiniz? (Geçmiş ciro kayıtları kasada kalmaya devam edecektir)")) {
+            try {
+                await deleteDoc(doc(db, "personnel", id));
+            } catch (err) {
+                console.error(err);
+                alert("Silme işlemi başarısız oldu.");
+            }
+        }
+    };
+
+    // Günlük Ciro Ekleme (Firebase Firestore)
+    window.addCiro = async function(e) {
+        e.preventDefault();
+        const personId = document.getElementById('ciroPersonSelect').value;
+        const date = document.getElementById('ciroDateInput').value;
+        const amount = parseFloat(document.getElementById('ciroAmountInput').value);
+        const note = document.getElementById('ciroNoteInput').value.trim();
+        const btn = document.getElementById('addCiroBtn');
+
+        const person = personnel.find(p => p.id === personId);
+        if (!person) {
+            alert("Lütfen geçerli bir personel seçin!");
+            return;
+        }
+
+        try {
+            btn.disabled = true;
+            btn.textContent = "Ekleniyor...";
+            await addDoc(collection(db, "transactions"), {
+                personId: person.id,
+                personName: person.name,
+                personRole: person.role,
+                date: date,
+                amount: amount,
+                note: note,
+                createdAt: Date.now()
+            });
+            document.getElementById('ciroAmountInput').value = '';
+            document.getElementById('ciroNoteInput').value = '';
+        } catch (err) {
+            console.error(err);
+            alert("Ciro eklenirken hata oluştu! Firebase Firestore bağlantınızı kontrol edin.");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Ciroya ve Kasaya Ekle";
+        }
+    };
+
+    // Ciro Kaydı Silme (Firebase Firestore)
+    window.deleteTransaction = async function(id) {
+        if (confirm("Bu ciro kaydını silmek istediğinize emin misiniz?")) {
+            try {
+                await deleteDoc(doc(db, "transactions", id));
+            } catch (err) {
+                console.error(err);
+                alert("Kayıt silinemedi.");
+            }
+        }
+    };
+
+    // Şifre Kontrolü (Kişi Kartları Sekmesi)
+    window.verifyPassword = function(e) {
+        e.preventDefault();
+        const inputPass = document.getElementById('reportPasswordInput').value;
+        const errorEl = document.getElementById('passwordError');
+
+        if (inputPass === ACCESS_PASS) {
+            isUnlocked = true;
+            isAmountsVisible = true;
+            errorEl.style.display = 'none';
+            document.getElementById('passwordGate').style.display = 'none';
+            document.getElementById('protectedReports').style.display = 'block';
+            document.getElementById('reportPasswordInput').value = '';
+            updateAmountsUI();
+            renderKasaAndRecentTx();
+            renderPersonCards();
+        } else {
+            errorEl.style.display = 'block';
+        }
+    };
+
+    // Ekranı Kilitleme
+    window.lockReports = function(resetInput = true) {
+        isUnlocked = false;
+        isAmountsVisible = false;
+        updateAmountsUI();
+        document.getElementById('passwordGate').style.display = 'block';
+        document.getElementById('protectedReports').style.display = 'none';
+        if (resetInput) {
+            document.getElementById('reportPasswordInput').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+        }
+        renderKasaAndRecentTx();
+    };
+
+    // Tarih Karşılaştırma Yardımcıları
+    function getDateStats(txDateStr) {
+        const now = new Date();
+        const todayStr = now.toISOString().split('T')[0];
+        
+        const txDate = new Date(txDateStr + "T00:00:00");
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth();
+
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(now.getDate() - 7);
+        sevenDaysAgo.setHours(0, 0, 0, 0);
+
+        return {
+            isToday: txDateStr === todayStr,
+            isThisWeek: txDate >= sevenDaysAgo && txDate <= now,
+            isThisMonth: txDate.getFullYear() === currentYear && txDate.getMonth() === currentMonth,
+            isThisYear: txDate.getFullYear() === currentYear
+        };
+    }
+
+    // Tüm Arayüzü Güncelle
+    function renderAll() {
+        updateAmountsUI();
+        renderDropdownAndPersonnelTable();
+        renderKasaAndRecentTx();
+        if (isUnlocked) {
+            renderPersonCards();
+        }
+    }
+
+    // Personel Seçim Kutusunu ve Personel Tablosunu Güncelle
+    function renderDropdownAndPersonnelTable() {
+        const select = document.getElementById('ciroPersonSelect');
+        const tbody = document.getElementById('personListTable');
+
+        const currentSelected = select.value;
+        select.innerHTML = '<option value="">-- Kişi Seçiniz --</option>';
+        tbody.innerHTML = '';
+
+        if (personnel.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#94a3b8;">Henüz personel veya yetkili eklenmedi.</td></tr>';
+            return;
+        }
+
+        personnel.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.name} (${p.role})`;
+            if (p.id === currentSelected) opt.selected = true;
+            select.appendChild(opt);
+
+            const badgeClass = p.role === 'Yetkili' ? 'badge-yetkili' : 'badge-personel';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${p.name}</strong></td>
+                <td><span class="badge ${badgeClass}">${p.role}</span></td>
+                <td><button class="btn btn-danger" onclick="deletePerson('${p.id}')">Sil</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // Kasa Toplamlarını ve Son Hareketleri Güncelle
+    function renderKasaAndRecentTx() {
+        let totalToday = 0;
+        let totalMonth = 0;
+        let totalAll = 0;
+
+        const tbody = document.getElementById('recentTransactionsList');
+        tbody.innerHTML = '';
+
+        if (transactions.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Henüz ciro girişi yapılmadı.</td></tr>';
+        }
+
+        transactions.forEach((tx, index) => {
+            const stats = getDateStats(tx.date);
+            const amt = Number(tx.amount) || 0;
+            totalAll += amt;
+            if (stats.isToday) totalToday += amt;
+            if (stats.isThisMonth) totalMonth += amt;
+
+            if (index < 15) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${tx.date.split('-').reverse().join('.')}</td>
+                    <td>
+                        <strong>${tx.personName}</strong>
+                        ${tx.note ? `<br><small style="color:#64748b;">${tx.note}</small>` : ''}
+                    </td>
+                    <td style="color: var(--success); font-weight: 600;">${formatAmount(amt, true)}</td>
+                    <td><button class="btn btn-danger" onclick="deleteTransaction('${tx.id}')">Sil</button></td>
+                `;
+                tbody.appendChild(tr);
+            }
+        });
+
+        document.getElementById('kasa-bugun').innerHTML = formatAmount(totalToday);
+        document.getElementById('kasa-ay').innerHTML = formatAmount(totalMonth);
+        document.getElementById('kasa-genel').innerHTML = formatAmount(totalAll);
+    }
+
+    // Şifre Açıldığında Kişi Özel Kartlarını Oluştur
+    function renderPersonCards() {
+        const container = document.getElementById('personCardsContainer');
+        container.innerHTML = '';
+
+        if (personnel.length === 0) {
+            container.innerHTML = '<p style="color: var(--text-muted);">Görüntülenecek personel bulunamadı. Önce "Personel & Yetkili Yönetimi" sekmesinden kişi ekleyiniz.</p>';
+            return;
+        }
+
+        personnel.forEach(person => {
+            let dailySum = 0;
+            let weeklySum = 0;
+            let monthlySum = 0;
+            let yearlySum = 0;
+            let allTimeSum = 0;
+
+            transactions.filter(t => t.personId === person.id).forEach(tx => {
+                const stats = getDateStats(tx.date);
+                const amt = Number(tx.amount) || 0;
+                allTimeSum += amt;
+                if (stats.isToday) dailySum += amt;
+                if (stats.isThisWeek) weeklySum += amt;
+                if (stats.isThisMonth) monthlySum += amt;
+                if (stats.isThisYear) yearlySum += amt;
+            });
+
+            const badgeClass = person.role === 'Yetkili' ? 'badge-yetkili' : 'badge-personel';
+
+            const card = document.createElement('div');
+            card.className = 'person-card';
+            card.innerHTML = `
+                <div class="person-header">
+                    <h3>${person.name}</h3>
+                    <span class="badge ${badgeClass}">${person.role}</span>
+                </div>
+                <div class="person-body">
+                    <div class="ciro-row">
+                        <span class="ciro-label">Bugünkü Ciro:</span>
+                        <span class="ciro-val">${formatAmount(dailySum)}</span>
+                    </div>
+                    <div class="ciro-row">
+                        <span class="ciro-label">Haftalık Ciro (Son 7 Gün):</span>
+                        <span class="ciro-val">${formatAmount(weeklySum)}</span>
+                    </div>
+                    <div class="ciro-row">
+                        <span class="ciro-label">Aylık Ciro (Bu Ay):</span>
+                        <span class="ciro-val highlight">${formatAmount(monthlySum)}</span>
+                    </div>
+                    <div class="ciro-row">
+                        <span class="ciro-label">Yıllık Ciro (Bu Yıl):</span>
+                        <span class="ciro-val">${formatAmount(yearlySum)}</span>
+                    </div>
+                    <div class="ciro-row" style="margin-top: 0.5rem; padding-top: 0.8rem; border-top: 2px solid #f1f5f9;">
+                        <span class="ciro-label"><strong>Toplam Kazanç:</strong></span>
+                        <span class="ciro-val" style="color: var(--primary);">${formatAmount(allTimeSum)}</span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+</script>
+
+</body>
+</html>
