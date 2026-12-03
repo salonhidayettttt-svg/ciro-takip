@@ -40,6 +40,8 @@
             justify-content: space-between;
             align-items: center;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         header h1 {
@@ -174,6 +176,17 @@
         .btn-success:hover { background: #059669; }
         .btn-danger { background: var(--danger); padding: 0.3rem 0.6rem; font-size: 0.8rem; width: auto; }
         .btn-danger:hover { background: #dc2626; }
+        .btn-outline-light {
+            background: rgba(255,255,255,0.12);
+            color: #e2e8f0;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.4rem 0.8rem;
+            width: auto;
+            font-size: 0.82rem;
+        }
+        .btn-outline-light:hover {
+            background: rgba(255,255,255,0.2);
+        }
 
         /* Kasa Özet Kartları */
         .stat-box {
@@ -312,19 +325,29 @@
             margin-top: 0.5rem;
             display: none;
         }
+
+        .currency-tag {
+            font-size: 0.8em;
+            font-weight: 600;
+            color: var(--warning);
+            margin-left: 3px;
+        }
     </style>
 </head>
 <body>
 
 <header>
     <h1>💼 Personel & Kasa Ciro Yönetim Paneli</h1>
-    <div style="font-size: 0.85rem; color: #94a3b8;" id="currentDateDisplay"></div>
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="font-size: 0.85rem; color: #94a3b8;" id="currentDateDisplay"></span>
+        <button id="currencyLockBtn" class="btn btn-outline-light" onclick="toggleCurrencyAccess()">🔒 Para Birimi Aç</button>
+    </div>
 </header>
 
 <nav>
-    <button class="nav-btn active" onclick="switchTab('gunluk')">1. Günlük Ciro & Kasa</button>
-    <button class="nav-btn" onclick="switchTab('personel')">2. Personel & Yetkili Yönetimi</button>
-    <button class="nav-btn" onclick="switchTab('raporlar')">3. Kişi Kartları & Aylık Cirolar 🔒</button>
+    <button class="nav-btn active" onclick="switchTab('gunluk', this)">1. Günlük Ciro & Kasa</button>
+    <button class="nav-btn" onclick="switchTab('personel', this)">2. Personel & Yetkili Yönetimi</button>
+    <button class="nav-btn" onclick="switchTab('raporlar', this)">3. Kişi Kartları & Aylık Cirolar 🔒</button>
 </nav>
 
 <div class="container">
@@ -334,15 +357,15 @@
         <div class="stat-box">
             <div class="stat-item">
                 <span>Bugünkü Toplam Kasa</span>
-                <strong id="kasa-bugun">0,00 ₺</strong>
+                <strong id="kasa-bugun">0,00</strong>
             </div>
             <div class="stat-item">
                 <span>Bu Ayki Toplam Kasa</span>
-                <strong id="kasa-ay">0,00 ₺</strong>
+                <strong id="kasa-ay">0,00</strong>
             </div>
             <div class="stat-item">
                 <span>Genel Toplam Kasa</span>
-                <strong id="kasa-genel">0,00 ₺</strong>
+                <strong id="kasa-genel">0,00</strong>
             </div>
         </div>
 
@@ -362,7 +385,7 @@
                         <input type="date" id="ciroDateInput" required>
                     </div>
                     <div class="form-group">
-                        <label>Kazanç / Ciro Tutarı (₺)</label>
+                        <label id="ciroAmountLabel">Kazanç / Ciro Tutarı</label>
                         <input type="number" id="ciroAmountInput" step="0.01" min="0.01" placeholder="Örn: 1500" required>
                     </div>
                     <div class="form-group">
@@ -475,6 +498,7 @@
     // Sabit Şifre
     const ACCESS_PASS = "45097202470";
     let isUnlocked = false;
+    let isCurrencyVisible = false;
 
     // Verileri LocalStorage'dan çek veya varsayılan başlat
     let personnel = JSON.parse(localStorage.getItem('ciro_sys_personnel')) || [];
@@ -491,9 +515,42 @@
         renderAll();
     };
 
+    // Para Birimi Görünürlüğünü Aç / Kapat
+    function toggleCurrencyAccess() {
+        if (isCurrencyVisible) {
+            isCurrencyVisible = false;
+            updateCurrencyUI();
+            renderAll();
+            return;
+        }
+
+        const entered = prompt("Para birimlerini görüntülemek için şifreyi giriniz:");
+        if (entered === null) return;
+
+        if (entered === ACCESS_PASS) {
+            isCurrencyVisible = true;
+            updateCurrencyUI();
+            renderAll();
+        } else {
+            alert("Hatalı şifre! Para birimleri gizli kalmaya devam edecek.");
+        }
+    }
+
+    function updateCurrencyUI() {
+        const btn = document.getElementById('currencyLockBtn');
+        const amountLabel = document.getElementById('ciroAmountLabel');
+
+        if (isCurrencyVisible) {
+            btn.textContent = "🔓 Para Birimi Gizle (TRY)";
+            amountLabel.textContent = "Kazanç / Ciro Tutarı (TRY)";
+        } else {
+            btn.textContent = "🔒 Para Birimi Aç";
+            amountLabel.textContent = "Kazanç / Ciro Tutarı";
+        }
+    }
+
     // Sekmeler Arası Geçiş
-    function switchTab(tabName) {
-        // Sekme geçişinde güvenlik için rapor ekranını tekrar kilitlemek isterseniz aşağıdaki satırı aktif bırakın:
+    function switchTab(tabName, clickedBtn) {
         if (tabName !== 'raporlar') {
             lockReports(false);
         }
@@ -502,16 +559,26 @@
         document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
 
         document.getElementById('tab-' + tabName).classList.add('active');
-        event.target.classList.add('active');
+        if (clickedBtn) {
+            clickedBtn.classList.add('active');
+        }
 
         if (tabName === 'raporlar' && isUnlocked) {
             renderPersonCards();
         }
     }
 
-    // Para Formatlama (Türk Lirası)
-    function formatMoney(amount) {
-        return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(amount);
+    // Sayı / Para Formatlama (Şifre girilmeden para birimi gösterilmez)
+    function formatAmount(amount) {
+        const formattedNumber = new Intl.NumberFormat('tr-TR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(amount);
+
+        if (isCurrencyVisible) {
+            return `${formattedNumber} <span class="currency-tag">TRY</span>`;
+        }
+        return formattedNumber;
     }
 
     // Verileri Kaydetme
@@ -573,7 +640,7 @@
             note: note
         };
 
-        transactions.unshift(newTx); // En yeni en üstte
+        transactions.unshift(newTx);
         saveData();
 
         document.getElementById('ciroAmountInput').value = '';
@@ -609,12 +676,15 @@
     // Ekranı Kilitleme
     function lockReports(resetInput = true) {
         isUnlocked = false;
+        isCurrencyVisible = false;
+        updateCurrencyUI();
         document.getElementById('passwordGate').style.display = 'block';
         document.getElementById('protectedReports').style.display = 'none';
         if (resetInput) {
             document.getElementById('reportPasswordInput').value = '';
             document.getElementById('passwordError').style.display = 'none';
         }
+        renderKasaAndRecentTx();
     }
 
     // Tarih Karşılaştırma Yardımcıları
@@ -626,7 +696,6 @@
         const currentYear = now.getFullYear();
         const currentMonth = now.getMonth();
 
-        // Son 7 gün (Haftalık hesaplama)
         const sevenDaysAgo = new Date();
         sevenDaysAgo.setDate(now.getDate() - 7);
         sevenDaysAgo.setHours(0, 0, 0, 0);
@@ -641,6 +710,7 @@
 
     // Tüm Arayüzü Güncelle
     function renderAll() {
+        updateCurrencyUI();
         renderDropdownAndPersonnelTable();
         renderKasaAndRecentTx();
         if (isUnlocked) {
@@ -662,13 +732,11 @@
         }
 
         personnel.forEach(p => {
-            // Dropdown seçeneği
             const opt = document.createElement('option');
             opt.value = p.id;
             opt.textContent = `${p.name} (${p.role})`;
             select.appendChild(opt);
 
-            // Tablo satırı
             const badgeClass = p.role === 'Yetkili' ? 'badge-yetkili' : 'badge-personel';
             const tr = document.createElement('tr');
             tr.innerHTML = `
@@ -699,7 +767,6 @@
             if (stats.isToday) totalToday += tx.amount;
             if (stats.isThisMonth) totalMonth += tx.amount;
 
-            // Son 15 işlemi tabloda göster
             if (index < 15) {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
@@ -708,16 +775,16 @@
                         <strong>${tx.personName}</strong>
                         ${tx.note ? `<br><small style="color:#64748b;">${tx.note}</small>` : ''}
                     </td>
-                    <td style="color: var(--success); font-weight: 600;">+${formatMoney(tx.amount)}</td>
+                    <td style="color: var(--success); font-weight: 600;">+${formatAmount(tx.amount)}</td>
                     <td><button class="btn btn-danger" onclick="deleteTransaction('${tx.id}')">Sil</button></td>
                 `;
                 tbody.appendChild(tr);
             }
         });
 
-        document.getElementById('kasa-bugun').innerText = formatMoney(totalToday);
-        document.getElementById('kasa-ay').innerText = formatMoney(totalMonth);
-        document.getElementById('kasa-genel').innerText = formatMoney(totalAll);
+        document.getElementById('kasa-bugun').innerHTML = formatAmount(totalToday);
+        document.getElementById('kasa-ay').innerHTML = formatAmount(totalMonth);
+        document.getElementById('kasa-genel').innerHTML = formatAmount(totalAll);
     }
 
     // Şifre Açıldığında Kişi Özel Kartlarını Oluştur
@@ -737,7 +804,6 @@
             let yearlySum = 0;
             let allTimeSum = 0;
 
-            // Bu kişiye ait işlemleri hesapla
             transactions.filter(t => t.personId === person.id).forEach(tx => {
                 const stats = getDateStats(tx.date);
                 allTimeSum += tx.amount;
@@ -759,23 +825,23 @@
                 <div class="person-body">
                     <div class="ciro-row">
                         <span class="ciro-label">Bugünkü Ciro:</span>
-                        <span class="ciro-val">${formatMoney(dailySum)}</span>
+                        <span class="ciro-val">${formatAmount(dailySum)}</span>
                     </div>
                     <div class="ciro-row">
                         <span class="ciro-label">Haftalık Ciro (Son 7 Gün):</span>
-                        <span class="ciro-val">${formatMoney(weeklySum)}</span>
+                        <span class="ciro-val">${formatAmount(weeklySum)}</span>
                     </div>
                     <div class="ciro-row">
                         <span class="ciro-label">Aylık Ciro (Bu Ay):</span>
-                        <span class="ciro-val highlight">${formatMoney(monthlySum)}</span>
+                        <span class="ciro-val highlight">${formatAmount(monthlySum)}</span>
                     </div>
                     <div class="ciro-row">
                         <span class="ciro-label">Yıllık Ciro (Bu Yıl):</span>
-                        <span class="ciro-val">${formatMoney(yearlySum)}</span>
+                        <span class="ciro-val">${formatAmount(yearlySum)}</span>
                     </div>
                     <div class="ciro-row" style="margin-top: 0.5rem; padding-top: 0.8rem; border-top: 2px solid #f1f5f9;">
                         <span class="ciro-label"><strong>Toplam Kazanç:</strong></span>
-                        <span class="ciro-val" style="color: var(--primary);">${formatMoney(allTimeSum)}</span>
+                        <span class="ciro-val" style="color: var(--primary);">${formatAmount(allTimeSum)}</span>
                     </div>
                 </div>
             `;
