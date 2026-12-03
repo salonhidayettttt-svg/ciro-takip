@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personel & Kasa Ciro Yönetim Sistemi</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #475569;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #0f172a;
+            color: white;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        nav {
+            display: flex;
+            gap: 10px;
+            background: white;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            background: transparent;
+            color: var(--secondary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-color);
+            color: var(--primary);
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .card h2 {
+            font-size: 1.15rem;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--bg-color);
+            color: #0f172a;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: var(--secondary);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.65rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: white;
+            background: var(--primary);
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-success:hover { background: #059669; }
+        .btn-danger { background: var(--danger); padding: 0.3rem 0.6rem; font-size: 0.8rem; width: auto; }
+        .btn-danger:hover { background: #dc2626; }
+
+        /* Kasa Özet Kartları */
+        .stat-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .stat-item span {
+            display: block;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-item strong {
+            font-size: 1.8rem;
+            color: #38bdf8;
+        }
+
+        /* Tablo Stilleri */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-yetkili { background: #fef3c7; color: #b45309; }
+        .badge-personel { background: #e0e7ff; color: #1d4ed8; }
+
+        /* Şifre Ekranı */
+        .lock-screen {
+            max-width: 400px;
+            margin: 3rem auto;
+            text-align: center;
+            background: white;
+            padding: 2.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .lock-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Kişi Özel Ciro Kartları */
+        .person-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+        }
+
+        .person-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .person-header {
+            background: #f8fafc;
+            padding: 1.2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .person-header h3 {
+            font-size: 1.1rem;
+            color: #0f172a;
+        }
+
+        .person-body {
+            padding: 1.2rem;
+        }
+
+        .ciro-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .ciro-row:last-child {
+            border-bottom: none;
+        }
+
+        .ciro-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .ciro-val {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .ciro-val.highlight {
+            color: var(--success);
+            font-size: 1.05rem;
+        }
+
+        .alert-error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>💼 Personel & Kasa Ciro Yönetim Paneli</h1>
+    <div style="font-size: 0.85rem; color: #94a3b8;" id="currentDateDisplay"></div>
+</header>
+
+<nav>
+    <button class="nav-btn active" onclick="switchTab('gunluk')">1. Günlük Ciro & Kasa</button>
+    <button class="nav-btn" onclick="switchTab('personel')">2. Personel & Yetkili Yönetimi</button>
+    <button class="nav-btn" onclick="switchTab('raporlar')">3. Kişi Kartları & Aylık Cirolar 🔒</button>
+</nav>
+
+<div class="container">
+
+    <!-- SEKME 1: GÜNLÜK CİRO EKLEME & KASA DURUMU -->
+    <div id="tab-gunluk" class="section active">
+        <div class="stat-box">
+            <div class="stat-item">
+                <span>Bugünkü Toplam Kasa</span>
+                <strong id="kasa-bugun">0,00 ₺</strong>
+            </div>
+            <div class="stat-item">
+                <span>Bu Ayki Toplam Kasa</span>
+                <strong id="kasa-ay">0,00 ₺</strong>
+            </div>
+            <div class="stat-item">
+                <span>Genel Toplam Kasa</span>
+                <strong id="kasa-genel">0,00 ₺</strong>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <!-- Ciro Ekleme Formu -->
+            <div class="card">
+                <h2>➕ Günlük Ciro Girişi Yap</h2>
+                <form id="ciroForm" onsubmit="addCiro(event)">
+                    <div class="form-group">
+                        <label>Personel / Yetkili Seçin</label>
+                        <select id="ciroPersonSelect" required>
+                            <option value="">-- Kişi Seçiniz --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tarih</label>
+                        <input type="date" id="ciroDateInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Kazanç / Ciro Tutarı (₺)</label>
+                        <input type="number" id="ciroAmountInput" step="0.01" min="0.01" placeholder="Örn: 1500" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Açıklama (İsteğe Bağlı)</label>
+                        <input type="text" id="ciroNoteInput" placeholder="Örn: Sabah vardiyası satışı">
+                    </div>
+                    <button type="submit" class="btn btn-success">Ciroya ve Kasaya Ekle</button>
+                </form>
+            </div>
+
+            <!-- Son İşlemler Listesi -->
+            <div class="card">
+                <h2>📋 Son Ciro Hareketleri</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>İsim</th>
+                                <th>Tutar</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentTransactionsList">
+                            <!-- Dinamik dolacak -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEKME 2: PERSONEL VE YETKİLİ EKLEME -->
+    <div id="tab-personel" class="section">
+        <div class="grid-2">
+            <div class="card">
+                <h2>👤 Yeni Kişi Ekle</h2>
+                <form id="personForm" onsubmit="addPerson(event)">
+                    <div class="form-group">
+                        <label>Ad Soyad</label>
+                        <input type="text" id="personNameInput" placeholder="Örn: Ahmet Yılmaz" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Görevi / Unvanı</label>
+                        <select id="personRoleSelect" required>
+                            <option value="Personel">Personel</option>
+                            <option value="Yetkili">Yetkili</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Sisteme Kaydet</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>👥 Kayıtlı Personel ve Yetkililer</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ad Soyad</th>
+                                <th>Rol</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="personListTable">
+                            <!-- Dinamik dolacak -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEKME 3: ŞİFRE KORUMALI AYLIK / HAFTALIK / YILLIK KİŞİ KARTLARI -->
+    <div id="tab-raporlar" class="section">
+        
+        <!-- Şifre Doğrulama Ekranı -->
+        <div id="passwordGate" class="lock-screen">
+            <div class="lock-icon">🔐</div>
+            <h2 style="margin-bottom: 0.5rem;">Yetkili Erişimi Gerekli</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+                Kişilere özel haftalık, aylık ve yıllık ciro kartlarını görüntülemek için şifreyi giriniz.
+            </p>
+            <form onsubmit="verifyPassword(event)">
+                <div class="form-group">
+                    <input type="password" id="reportPasswordInput" placeholder="Şifreyi giriniz..." required style="text-align: center; letter-spacing: 2px;">
+                    <div id="passwordError" class="alert-error">Hatalı şifre! Lütfen tekrar deneyin.</div>
+                </div>
+                <button type="submit" class="btn">Kilidi Aç ve Görüntüle</button>
+            </form>
+        </div>
+
+        <!-- Şifre Doğrulandıktan Sonra Açılacak Alan -->
+        <div id="protectedReports" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 10px;">
+                <h2>📊 Kişiye Özel Ciro Kartları</h2>
+                <button class="btn btn-danger" onclick="lockReports()">🔒 Ekranı Kilitle</button>
+            </div>
+
+            <div id="personCardsContainer" class="grid-3">
+                <!-- Kişi kartları buraya gelecek -->
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // Sabit Şifre
+    const ACCESS_PASS = "45097202470";
+    let isUnlocked = false;
+
+    // Verileri LocalStorage'dan çek veya varsayılan başlat
+    let personnel = JSON.parse(localStorage.getItem('ciro_sys_personnel')) || [];
+    let transactions = JSON.parse(localStorage.getItem('ciro_sys_transactions')) || [];
+
+    // Sayfa Yüklendiğinde Çalışacak Başlangıç Ayarları
+    window.onload = function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('ciroDateInput').value = today;
+        
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDateDisplay').innerText = new Date().toLocaleDateString('tr-TR', options);
+
+        renderAll();
+    };
+
+    // Sekmeler Arası Geçiş
+    function switchTab(tabName) {
+        // Sekme geçişinde güvenlik için rapor ekranını tekrar kilitlemek isterseniz aşağıdaki satırı aktif bırakın:
+        if (tabName !== 'raporlar') {
+            lockReports(false);
+        }
+
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById('tab-' + tabName).classList.add('active');
+        event.target.classList.add('active');
+
+        if (tabName === 'raporlar' && isUnlocked) {
+            renderPersonCards();
+        }
+    }
+
+    // Para Formatlama (Türk Lirası)
+    function formatMoney(amount) {
+        return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(amount);
+    }
+
+    // Verileri Kaydetme
+    function saveData() {
+        localStorage.setItem('ciro_sys_personnel', JSON.stringify(personnel));
+        localStorage.setItem('ciro_sys_transactions', JSON.stringify(transactions));
+        renderAll();
+    }
+
+    // Personel / Yetkili Ekleme
+    function addPerson(e) {
+        e.preventDefault();
+        const name = document.getElementById('personNameInput').value.trim();
+        const role = document.getElementById('personRoleSelect').value;
+
+        if (!name) return;
+
+        const newPerson = {
+            id: Date.now().toString(),
+            name: name,
+            role: role
+        };
+
+        personnel.push(newPerson);
+        saveData();
+        document.getElementById('personForm').reset();
+        alert(name + " (" + role + ") sisteme eklendi.");
+    }
+
+    // Personel Silme
+    function deletePerson(id) {
+        if (confirm("Bu kişiyi silmek istediğinize emin misiniz? (Geçmiş ciro kayıtları kasada kalmaya devam edecektir)")) {
+            personnel = personnel.filter(p => p.id !== id);
+            saveData();
+        }
+    }
+
+    // Günlük Ciro Ekleme
+    function addCiro(e) {
+        e.preventDefault();
+        const personId = document.getElementById('ciroPersonSelect').value;
+        const date = document.getElementById('ciroDateInput').value;
+        const amount = parseFloat(document.getElementById('ciroAmountInput').value);
+        const note = document.getElementById('ciroNoteInput').value.trim();
+
+        const person = personnel.find(p => p.id === personId);
+        if (!person) {
+            alert("Lütfen geçerli bir personel seçin!");
+            return;
+        }
+
+        const newTx = {
+            id: Date.now().toString(),
+            personId: person.id,
+            personName: person.name,
+            personRole: person.role,
+            date: date,
+            amount: amount,
+            note: note
+        };
+
+        transactions.unshift(newTx); // En yeni en üstte
+        saveData();
+
+        document.getElementById('ciroAmountInput').value = '';
+        document.getElementById('ciroNoteInput').value = '';
+    }
+
+    // Ciro Kaydı Silme
+    function deleteTransaction(id) {
+        if (confirm("Bu ciro kaydını silmek istediğinize emin misiniz?")) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveData();
+        }
+    }
+
+    // Şifre Kontrolü
+    function verifyPassword(e) {
+        e.preventDefault();
+        const inputPass = document.getElementById('reportPasswordInput').value;
+        const errorEl = document.getElementById('passwordError');
+
+        if (inputPass === ACCESS_PASS) {
+            isUnlocked = true;
+            errorEl.style.display = 'none';
+            document.getElementById('passwordGate').style.display = 'none';
+            document.getElementById('protectedReports').style.display = 'block';
+            document.getElementById('reportPasswordInput').value = '';
+            renderPersonCards();
+        } else {
+            errorEl.style.display = 'block';
+        }
+    }
+
+    // Ekranı Kilitleme
+    function lockReports(resetInput = true) {
+        isUnlocked = false;
+        document.getElementById('passwordGate').style.display = 'block';
+        document.getElementById('protectedReports').style.display = 'none';
+        if (resetInput) {
+            document.getElementById('reportPasswordInput').value = '';
+            document.getElementById('passwordError').style.display = 'none';
+        }
+    }
+
+    // Tarih Karşılaştırma Yardımcıları
+    function getDateStats(txDateStr) {
+        const now = new Date();
+        const todayStr = now.toISOString().split('T')[0];
+        
+        const txDate = new Date(txDateStr + "T00:00:00");
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth();
+
+        // Son 7 gün (Haftalık hesaplama)
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(now.getDate() - 7);
+        sevenDaysAgo.setHours(0, 0, 0, 0);
+
+        return {
+            isToday: txDateStr === todayStr,
+            isThisWeek: txDate >= sevenDaysAgo && txDate <= now,
+            isThisMonth: txDate.getFullYear() === currentYear && txDate.getMonth() === currentMonth,
+            isThisYear: txDate.getFullYear() === currentYear
+        };
+    }
+
+    // Tüm Arayüzü Güncelle
+    function renderAll() {
+        renderDropdownAndPersonnelTable();
+        renderKasaAndRecentTx();
+        if (isUnlocked) {
+            renderPersonCards();
+        }
+    }
+
+    // Personel Seçim Kutusunu ve Personel Tablosunu Güncelle
+    function renderDropdownAndPersonnelTable() {
+        const select = document.getElementById('ciroPersonSelect');
+        const tbody = document.getElementById('personListTable');
+
+        select.innerHTML = '<option value="">-- Kişi Seçiniz --</option>';
+        tbody.innerHTML = '';
+
+        if (personnel.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#94a3b8;">Henüz personel veya yetkili eklenmedi.</td></tr>';
+            return;
+        }
+
+        personnel.forEach(p => {
+            // Dropdown seçeneği
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = `${p.name} (${p.role})`;
+            select.appendChild(opt);
+
+            // Tablo satırı
+            const badgeClass = p.role === 'Yetkili' ? 'badge-yetkili' : 'badge-personel';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${p.name}</strong></td>
+                <td><span class="badge ${badgeClass}">${p.role}</span></td>
+                <td><button class="btn btn-danger" onclick="deletePerson('${p.id}')">Sil</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // Kasa Toplamlarını ve Son Hareketleri Güncelle
+    function renderKasaAndRecentTx() {
+        let totalToday = 0;
+        let totalMonth = 0;
+        let totalAll = 0;
+
+        const tbody = document.getElementById('recentTransactionsList');
+        tbody.innerHTML = '';
+
+        if (transactions.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">Henüz ciro girişi yapılmadı.</td></tr>';
+        }
+
+        transactions.forEach((tx, index) => {
+            const stats = getDateStats(tx.date);
+            totalAll += tx.amount;
+            if (stats.isToday) totalToday += tx.amount;
+            if (stats.isThisMonth) totalMonth += tx.amount;
+
+            // Son 15 işlemi tabloda göster
+            if (index < 15) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${tx.date.split('-').reverse().join('.')}</td>
+                    <td>
+                        <strong>${tx.personName}</strong>
+                        ${tx.note ? `<br><small style="color:#64748b;">${tx.note}</small>` : ''}
+                    </td>
+                    <td style="color: var(--success); font-weight: 600;">+${formatMoney(tx.amount)}</td>
+                    <td><button class="btn btn-danger" onclick="deleteTransaction('${tx.id}')">Sil</button></td>
+                `;
+                tbody.appendChild(tr);
+            }
+        });
+
+        document.getElementById('kasa-bugun').innerText = formatMoney(totalToday);
+        document.getElementById('kasa-ay').innerText = formatMoney(totalMonth);
+        document.getElementById('kasa-genel').innerText = formatMoney(totalAll);
+    }
+
+    // Şifre Açıldığında Kişi Özel Kartlarını Oluştur
+    function renderPersonCards() {
+        const container = document.getElementById('personCardsContainer');
+        container.innerHTML = '';
+
+        if (personnel.length === 0) {
+            container.innerHTML = '<p style="color: var(--text-muted);">Görüntülenecek personel bulunamadı. Önce "Personel & Yetkili Yönetimi" sekmesinden kişi ekleyiniz.</p>';
+            return;
+        }
+
+        personnel.forEach(person => {
+            let dailySum = 0;
+            let weeklySum = 0;
+            let monthlySum = 0;
+            let yearlySum = 0;
+            let allTimeSum = 0;
+
+            // Bu kişiye ait işlemleri hesapla
+            transactions.filter(t => t.personId === person.id).forEach(tx => {
+                const stats = getDateStats(tx.date);
+                allTimeSum += tx.amount;
+                if (stats.isToday) dailySum += tx.amount;
+                if (stats.isThisWeek) weeklySum += tx.amount;
+                if (stats.isThisMonth) monthlySum += tx.amount;
+                if (stats.isThisYear) yearlySum += tx.amount;
+            });
+
+            const badgeClass = person.role === 'Yetkili' ? 'badge-yetkili' : 'badge-personel';
+
+            const card = document.createElement('div');
+            card.className = 'person-card';
+            card.innerHTML = `
+                <div class="person-header">
+                    <h3>${person.name}</h3>
+                    <span class="badge ${badgeClass}">${person.role}</span>
+                </div>
+                <div class="person-body">
+                    <div class="ciro-row">
+                        <span class="ciro-label">Bugünkü Ciro:</span>
+                        <span class="ciro-val">${formatMoney(dailySum)}</span>
+                    </div>
+                    <div class="ciro-row">
+                        <span class="ciro-label">Haftalık Ciro (Son 7 Gün):</span>
+                        <span class="ciro-val">${formatMoney(weeklySum)}</span>
+                    </div>
+                    <div class="ciro-row">
+                        <span class="ciro-label">Aylık Ciro (Bu Ay):</span>
+                        <span class="ciro-val highlight">${formatMoney(monthlySum)}</span>
+                    </div>
+                    <div class="ciro-row">
+                        <span class="ciro-label">Yıllık Ciro (Bu Yıl):</span>
+                        <span class="ciro-val">${formatMoney(yearlySum)}</span>
+                    </div>
+                    <div class="ciro-row" style="margin-top: 0.5rem; padding-top: 0.8rem; border-top: 2px solid #f1f5f9;">
+                        <span class="ciro-label"><strong>Toplam Kazanç:</strong></span>
+                        <span class="ciro-val" style="color: var(--primary);">${formatMoney(allTimeSum)}</span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+</script>
+
+</body>
+</html>
