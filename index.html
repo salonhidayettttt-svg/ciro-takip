@@ -180,7 +180,7 @@
             background: rgba(255,255,255,0.12);
             color: #e2e8f0;
             border: 1px solid rgba(255,255,255,0.2);
-            padding: 0.4rem 0.8rem;
+            padding: 0.4rem 0.85rem;
             width: auto;
             font-size: 0.82rem;
         }
@@ -326,11 +326,17 @@
             display: none;
         }
 
+        .masked-val {
+            letter-spacing: 3px;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
         .currency-tag {
             font-size: 0.8em;
             font-weight: 600;
             color: var(--warning);
-            margin-left: 3px;
+            margin-left: 4px;
         }
     </style>
 </head>
@@ -340,7 +346,7 @@
     <h1>💼 Personel & Kasa Ciro Yönetim Paneli</h1>
     <div style="display: flex; align-items: center; gap: 12px;">
         <span style="font-size: 0.85rem; color: #94a3b8;" id="currentDateDisplay"></span>
-        <button id="currencyLockBtn" class="btn btn-outline-light" onclick="toggleCurrencyAccess()">🔒 Para Birimi Aç</button>
+        <button id="amountsLockBtn" class="btn btn-outline-light" onclick="toggleAmountsAccess()">🔒 Tutarları Göster</button>
     </div>
 </header>
 
@@ -357,15 +363,15 @@
         <div class="stat-box">
             <div class="stat-item">
                 <span>Bugünkü Toplam Kasa</span>
-                <strong id="kasa-bugun">0,00</strong>
+                <strong id="kasa-bugun">••••</strong>
             </div>
             <div class="stat-item">
                 <span>Bu Ayki Toplam Kasa</span>
-                <strong id="kasa-ay">0,00</strong>
+                <strong id="kasa-ay">••••</strong>
             </div>
             <div class="stat-item">
                 <span>Genel Toplam Kasa</span>
-                <strong id="kasa-genel">0,00</strong>
+                <strong id="kasa-genel">••••</strong>
             </div>
         </div>
 
@@ -498,7 +504,7 @@
     // Sabit Şifre
     const ACCESS_PASS = "45097202470";
     let isUnlocked = false;
-    let isCurrencyVisible = false;
+    let isAmountsVisible = false;
 
     // Verileri LocalStorage'dan çek veya varsayılan başlat
     let personnel = JSON.parse(localStorage.getItem('ciro_sys_personnel')) || [];
@@ -515,36 +521,36 @@
         renderAll();
     };
 
-    // Para Birimi Görünürlüğünü Aç / Kapat
-    function toggleCurrencyAccess() {
-        if (isCurrencyVisible) {
-            isCurrencyVisible = false;
-            updateCurrencyUI();
+    // Tutar Görünürlüğünü Aç / Kapat (Şifre İster)
+    function toggleAmountsAccess() {
+        if (isAmountsVisible) {
+            isAmountsVisible = false;
+            updateAmountsUI();
             renderAll();
             return;
         }
 
-        const entered = prompt("Para birimlerini görüntülemek için şifreyi giriniz:");
+        const entered = prompt("Tutarları ve para birimlerini görüntülemek için şifreyi giriniz:");
         if (entered === null) return;
 
         if (entered === ACCESS_PASS) {
-            isCurrencyVisible = true;
-            updateCurrencyUI();
+            isAmountsVisible = true;
+            updateAmountsUI();
             renderAll();
         } else {
-            alert("Hatalı şifre! Para birimleri gizli kalmaya devam edecek.");
+            alert("Hatalı şifre! Tutarlar gizli kalmaya devam edecek.");
         }
     }
 
-    function updateCurrencyUI() {
-        const btn = document.getElementById('currencyLockBtn');
+    function updateAmountsUI() {
+        const btn = document.getElementById('amountsLockBtn');
         const amountLabel = document.getElementById('ciroAmountLabel');
 
-        if (isCurrencyVisible) {
-            btn.textContent = "🔓 Para Birimi Gizle (TRY)";
+        if (isAmountsVisible) {
+            btn.textContent = "🔓 Tutarları Gizle";
             amountLabel.textContent = "Kazanç / Ciro Tutarı (TRY)";
         } else {
-            btn.textContent = "🔒 Para Birimi Aç";
+            btn.textContent = "🔒 Tutarları Göster";
             amountLabel.textContent = "Kazanç / Ciro Tutarı";
         }
     }
@@ -568,17 +574,19 @@
         }
     }
 
-    // Sayı / Para Formatlama (Şifre girilmeden para birimi gösterilmez)
-    function formatAmount(amount) {
+    // Tutar Formatlama (Şifre girilmeden rakamlar da para birimi de görünmez)
+    function formatAmount(amount, showSign = false) {
+        if (!isAmountsVisible) {
+            return `<span class="masked-val">••••</span>`;
+        }
+
         const formattedNumber = new Intl.NumberFormat('tr-TR', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }).format(amount);
 
-        if (isCurrencyVisible) {
-            return `${formattedNumber} <span class="currency-tag">TRY</span>`;
-        }
-        return formattedNumber;
+        const prefix = showSign && amount >= 0 ? "+" : "";
+        return `${prefix}${formattedNumber} <span class="currency-tag">TRY</span>`;
     }
 
     // Verileri Kaydetme
@@ -655,7 +663,7 @@
         }
     }
 
-    // Şifre Kontrolü
+    // Şifre Kontrolü (Kişi Kartları Sekmesi)
     function verifyPassword(e) {
         e.preventDefault();
         const inputPass = document.getElementById('reportPasswordInput').value;
@@ -663,10 +671,13 @@
 
         if (inputPass === ACCESS_PASS) {
             isUnlocked = true;
+            isAmountsVisible = true;
             errorEl.style.display = 'none';
             document.getElementById('passwordGate').style.display = 'none';
             document.getElementById('protectedReports').style.display = 'block';
             document.getElementById('reportPasswordInput').value = '';
+            updateAmountsUI();
+            renderKasaAndRecentTx();
             renderPersonCards();
         } else {
             errorEl.style.display = 'block';
@@ -676,8 +687,8 @@
     // Ekranı Kilitleme
     function lockReports(resetInput = true) {
         isUnlocked = false;
-        isCurrencyVisible = false;
-        updateCurrencyUI();
+        isAmountsVisible = false;
+        updateAmountsUI();
         document.getElementById('passwordGate').style.display = 'block';
         document.getElementById('protectedReports').style.display = 'none';
         if (resetInput) {
@@ -710,7 +721,7 @@
 
     // Tüm Arayüzü Güncelle
     function renderAll() {
-        updateCurrencyUI();
+        updateAmountsUI();
         renderDropdownAndPersonnelTable();
         renderKasaAndRecentTx();
         if (isUnlocked) {
@@ -775,7 +786,7 @@
                         <strong>${tx.personName}</strong>
                         ${tx.note ? `<br><small style="color:#64748b;">${tx.note}</small>` : ''}
                     </td>
-                    <td style="color: var(--success); font-weight: 600;">+${formatAmount(tx.amount)}</td>
+                    <td style="color: var(--success); font-weight: 600;">${formatAmount(tx.amount, true)}</td>
                     <td><button class="btn btn-danger" onclick="deleteTransaction('${tx.id}')">Sil</button></td>
                 `;
                 tbody.appendChild(tr);
