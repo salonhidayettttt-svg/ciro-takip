@@ -11,7 +11,12 @@
         body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
         .tab-active { background-color: #0f172a; color: #ffffff; border-color: #0f172a; }
         .cat-active { background-color: #2563eb; color: #ffffff; border-color: #2563eb; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); }
-        /* Custom Scrollbar */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake { animation: shake 0.35s ease-in-out; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
@@ -20,242 +25,330 @@
 </head>
 <body class="text-slate-800 antialiased">
 
-    <!-- Üst Header -->
-    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="bg-blue-600 p-2 rounded-lg">
-                    <i class="fa-solid fa-vault text-xl text-white"></i>
-                </div>
+    <!-- ŞİFRE GİRİŞ EKRANI -->
+    <div id="lockScreen" class="fixed inset-0 z-[100] bg-slate-950 flex items-center justify-center px-4">
+        <div id="lockCard" class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-7 text-center">
+            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                <i class="fa-solid fa-lock text-2xl"></i>
+            </div>
+            <h2 class="text-xl font-extrabold tracking-wider text-white">DEVA MDM</h2>
+            <p class="text-xs text-slate-400 mt-1 mb-6">Devam etmek için giriş şifresini girin</p>
+
+            <form id="pinForm" class="space-y-4">
                 <div>
-                    <h1 class="text-xl font-extrabold tracking-wider text-white">DEVA MDM</h1>
-                    <p class="text-xs text-slate-400">Gelir, Gider & Kategori Takip Sistemi</p>
+                    <input
+                        type="password"
+                        id="pinInput"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        placeholder="••••••"
+                        maxlength="20"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 rounded-xl px-4 py-3 text-center text-2xl font-extrabold tracking-[0.4em] text-white placeholder-slate-600 focus:outline-none transition"
+                        required
+                    >
                 </div>
-            </div>
-            <div class="flex items-center space-x-3">
-                <span id="connectionStatus" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    <span class="w-2 h-2 mr-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                    Bağlanıyor...
-                </span>
-            </div>
+                <p id="pinError" class="text-xs font-semibold text-rose-400 min-h-[1rem]"></p>
+                <button
+                    type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-bold py-3 rounded-xl transition shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
+                >
+                    <i class="fa-solid fa-right-to-bracket"></i> Giriş Yap
+                </button>
+            </form>
         </div>
-    </header>
+    </div>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-        <!-- Zaman Filtresi ve Tarih Seçici -->
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-2" id="periodFilters">
-                <button onclick="setPeriod('daily')" data-period="daily" class="period-btn tab-active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition">Günlük</button>
-                <button onclick="setPeriod('weekly')" data-period="weekly" class="period-btn bg-white text-slate-600 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition">Haftalık</button>
-                <button onclick="setPeriod('monthly')" data-period="monthly" class="period-btn bg-white text-slate-600 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition">Aylık</button>
-                <button onclick="setPeriod('yearly')" data-period="yearly" class="period-btn bg-white text-slate-600 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition">Yıllık</button>
-                <button onclick="setPeriod('all')" data-period="all" class="period-btn bg-white text-slate-600 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition">Tümü</button>
-            </div>
-            <div class="flex items-center space-x-2">
-                <label for="referenceDate" class="text-sm font-medium text-slate-600">Referans Tarih:</label>
-                <input type="date" id="referenceDate" onchange="renderDashboard()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </div>
-        </div>
-
-        <!-- Özet Kartları (5'li Grid) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <!-- Nakit Gelir -->
-            <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-emerald-500 border-t border-r border-b border-slate-200">
-                <div class="flex items-center justify-between">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Nakit Kasa</p>
-                    <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i class="fa-solid fa-money-bill-wave"></i></div>
-                </div>
-                <p id="statCashIncome" class="text-2xl font-extrabold text-emerald-600 mt-2">0,00 ₺</p>
-                <p class="text-xs text-slate-400 mt-1" id="periodLabel1">Seçili dönem</p>
-            </div>
-
-            <!-- Kart Gelir -->
-            <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-blue-500 border-t border-r border-b border-slate-200">
-                <div class="flex items-center justify-between">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Kart / POS</p>
-                    <div class="p-2 bg-blue-50 text-blue-600 rounded-lg"><i class="fa-solid fa-credit-card"></i></div>
-                </div>
-                <p id="statCardIncome" class="text-2xl font-extrabold text-blue-600 mt-2">0,00 ₺</p>
-                <p class="text-xs text-slate-400 mt-1" id="periodLabel2">Seçili dönem</p>
-            </div>
-
-            <!-- Toplam Gelir -->
-            <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-indigo-600 border-t border-r border-b border-slate-200">
-                <div class="flex items-center justify-between">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Toplam Ciro</p>
-                    <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-chart-line"></i></div>
-                </div>
-                <p id="statTotalIncome" class="text-2xl font-extrabold text-indigo-700 mt-2">0,00 ₺</p>
-                <p class="text-xs text-slate-400 mt-1">Nakit + Kart</p>
-            </div>
-
-            <!-- Toplam Gider -->
-            <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-rose-500 border-t border-r border-b border-slate-200">
-                <div class="flex items-center justify-between">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Toplam Gider</p>
-                    <div class="p-2 bg-rose-50 text-rose-600 rounded-lg"><i class="fa-solid fa-arrow-trend-down"></i></div>
-                </div>
-                <p id="statTotalExpense" class="text-2xl font-extrabold text-rose-600 mt-2">0,00 ₺</p>
-                <p class="text-xs text-slate-400 mt-1">Tüm kategoriler</p>
-            </div>
-
-            <!-- Net Kalan -->
-            <div class="bg-slate-900 text-white p-5 rounded-xl shadow-md border border-slate-800">
-                <div class="flex items-center justify-between">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Net Kalan</p>
-                    <div class="p-2 bg-slate-800 text-amber-400 rounded-lg"><i class="fa-solid fa-scale-balanced"></i></div>
-                </div>
-                <p id="statNetBalance" class="text-2xl font-extrabold text-white mt-2">0,00 ₺</p>
-                <p class="text-xs text-slate-400 mt-1">Gelir - Gider</p>
-            </div>
-        </div>
-
-        <!-- Veri Giriş Formları (Gelir & Gider Yan Yana) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
-            <!-- GELİR EKLEME FORMU -->
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="bg-emerald-600 px-5 py-3.5 flex items-center justify-between">
-                    <h2 class="text-white font-bold flex items-center gap-2">
-                        <i class="fa-solid fa-plus-circle"></i> Kasaya Gelir Ekle
-                    </h2>
-                    <span class="text-xs text-emerald-100 bg-emerald-700/60 px-2.5 py-1 rounded">Nakit / Kart Ayrı</span>
-                </div>
-                <form id="incomeForm" class="p-5 space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ödeme Türü *</label>
-                            <select id="incMethod" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                                <option value="Nakit">💵 Nakit (Kasaya Giren)</option>
-                                <option value="Kart">💳 Kredi Kartı / POS</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tarih *</label>
-                            <input type="date" id="incDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                        </div>
+    <!-- ANA UYGULAMA KAPSAYICISI -->
+    <div id="appWrapper" class="hidden">
+        <!-- Üst Header -->
+        <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-600 p-2 rounded-lg">
+                        <i class="fa-solid fa-vault text-xl text-white"></i>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tutar (₺) *</label>
-                            <input type="number" step="0.01" min="0" id="incAmount" placeholder="Örn: 2500" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Açıklama (İsteğe Bağlı)</label>
-                            <input type="text" id="incDesc" placeholder="Örn: Gün sonu cirosu, Masa 4..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                        </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold tracking-wider text-white">DEVA MDM</h1>
+                        <p class="text-xs text-slate-400">Gelir, Gider & Kategori Takip Sistemi</p>
                     </div>
-                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg transition shadow-sm flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-check"></i> Geliri Kaydet
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span id="connectionStatus" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        <span class="w-2 h-2 mr-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        Bağlanıyor...
+                    </span>
+                    <button onclick="lockApp()" title="Ekranı Kilitle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        <i class="fa-solid fa-lock"></i> Kilitle
                     </button>
-                </form>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- Zaman Filtresi ve Tarih Seçici -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2" id="periodFilters">
+                    <button onclick="setPeriod('daily')" data-period="daily" class="period-btn tab-active px-4 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition">Günlük</button>
+                    <button onclick="setPeriod('weekly')" data-period="weekly" class="period-btn bg-white text-slate-600 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition">Haftalık</button>
+                    <button onclick="setPeriod('monthly')" data-period="monthly" class="period-btn bg-white text-slate-600 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition">Aylık</button>
+                    <button onclick="setPeriod('yearly')" data-period="yearly" class="period-btn bg-white text-slate-600 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition">Yıllık</button>
+                    <button onclick="setPeriod('all')" data-period="all" class="period-btn bg-white text-slate-600 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-200 transition">Tümü</button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <label for="referenceDate" class="text-sm font-medium text-slate-600">Referans Tarih:</label>
+                    <input type="date" id="referenceDate" onchange="renderDashboard()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
             </div>
 
-            <!-- GİDER & PERSONEL EKLEME FORMU -->
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="bg-rose-600 px-5 py-3.5 flex items-center justify-between">
-                    <h2 class="text-white font-bold flex items-center gap-2">
-                        <i class="fa-solid fa-minus-circle"></i> Gider / Personel Ödemesi Ekle
-                    </h2>
-                    <span class="text-xs text-rose-100 bg-rose-700/60 px-2.5 py-1 rounded">Kategoriye Özel Sayfa</span>
+            <!-- Özet Kartları (5'li Grid) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <!-- Nakit Gelir -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-emerald-500 border-t border-r border-b border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Nakit Kasa</p>
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i class="fa-solid fa-money-bill-wave"></i></div>
+                    </div>
+                    <p id="statCashIncome" class="text-2xl font-extrabold text-emerald-600 mt-2">0,00 ₺</p>
+                    <p class="text-xs text-slate-400 mt-1" id="periodLabel1">Seçili dönem</p>
                 </div>
-                <form id="expenseForm" class="p-5 space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kategori Adı (Kendin Yaz) *</label>
-                            <input type="text" id="expCategory" list="categorySuggestions" placeholder="Örn: Kahve, Personel, Market..." required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                            <datalist id="categorySuggestions">
-                                <option value="Kahve">
-                                <option value="Personel Ödemeleri">
-                                <option value="Market & Malzeme">
-                                <option value="Fatura & Kira">
-                            </datalist>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Gider / Ürün Adı *</label>
-                            <input type="text" id="expName" placeholder="Örn: 5 kg Çekirdek Kahve / Ahmet Maaş" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tarih *</label>
-                            <input type="date" id="expDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Fiyat / Tutar (₺) *</label>
-                            <input type="number" step="0.01" min="0" id="expAmount" placeholder="Örn: 500" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Açıklama</label>
-                            <input type="text" id="expDesc" placeholder="Detay / Not..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
-                        </div>
-                    </div>
-                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-lg transition shadow-sm flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-floppy-disk"></i> Gideri Kategoriye Kaydet
-                    </button>
-                </form>
-            </div>
-        </div>
 
-        <!-- ÖZEL KATEGORİ SAYFALARI VE DETAYLI LİSTELER -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="border-b border-slate-200 bg-slate-50 px-5 py-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                    <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
-                        <i class="fa-solid fa-folder-open text-blue-600"></i> Kategori & Kasa Defterleri (Ayrı Sayfalar)
-                    </h3>
-                    <span class="text-xs text-slate-500">Her gider kategorisi kendi özel sayfasında tutulur, birbirine karışmaz.</span>
+                <!-- Kart Gelir -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-blue-500 border-t border-r border-b border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Kart / POS</p>
+                        <div class="p-2 bg-blue-50 text-blue-600 rounded-lg"><i class="fa-solid fa-credit-card"></i></div>
+                    </div>
+                    <p id="statCardIncome" class="text-2xl font-extrabold text-blue-600 mt-2">0,00 ₺</p>
+                    <p class="text-xs text-slate-400 mt-1" id="periodLabel2">Seçili dönem</p>
                 </div>
+
+                <!-- Toplam Gelir -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-indigo-600 border-t border-r border-b border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Toplam Ciro</p>
+                        <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg"><i class="fa-solid fa-chart-line"></i></div>
+                    </div>
+                    <p id="statTotalIncome" class="text-2xl font-extrabold text-indigo-700 mt-2">0,00 ₺</p>
+                    <p class="text-xs text-slate-400 mt-1">Nakit + Kart</p>
+                </div>
+
+                <!-- Toplam Gider -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-rose-500 border-t border-r border-b border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Toplam Gider</p>
+                        <div class="p-2 bg-rose-50 text-rose-600 rounded-lg"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                    </div>
+                    <p id="statTotalExpense" class="text-2xl font-extrabold text-rose-600 mt-2">0,00 ₺</p>
+                    <p class="text-xs text-slate-400 mt-1">Tüm kategoriler</p>
+                </div>
+
+                <!-- Net Kalan -->
+                <div class="bg-slate-900 text-white p-5 rounded-xl shadow-md border border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Net Kalan</p>
+                        <div class="p-2 bg-slate-800 text-amber-400 rounded-lg"><i class="fa-solid fa-scale-balanced"></i></div>
+                    </div>
+                    <p id="statNetBalance" class="text-2xl font-extrabold text-white mt-2">0,00 ₺</p>
+                    <p class="text-xs text-slate-400 mt-1">Gelir - Gider</p>
+                </div>
+            </div>
+
+            <!-- Veri Giriş Formları (Gelir & Gider Yan Yana) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 
-                <!-- Dinamik Sekmeler (Kategoriler) -->
-                <div id="categoryTabs" class="flex flex-wrap gap-2">
-                    <!-- JS ile doldurulacak -->
+                <!-- GELİR EKLEME FORMU -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-emerald-600 px-5 py-3.5 flex items-center justify-between">
+                        <h2 class="text-white font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle"></i> Kasaya Gelir Ekle
+                        </h2>
+                        <span class="text-xs text-emerald-100 bg-emerald-700/60 px-2.5 py-1 rounded">Nakit / Kart Ayrı</span>
+                    </div>
+                    <form id="incomeForm" class="p-5 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ödeme Türü *</label>
+                                <select id="incMethod" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                    <option value="Nakit">💵 Nakit (Kasaya Giren)</option>
+                                    <option value="Kart">💳 Kredi Kartı / POS</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tarih *</label>
+                                <input type="date" id="incDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tutar (₺) *</label>
+                                <input type="number" step="0.01" min="0" id="incAmount" placeholder="Örn: 2500" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Açıklama (İsteğe Bağlı)</label>
+                                <input type="text" id="incDesc" placeholder="Örn: Gün sonu cirosu, Masa 4..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg transition shadow-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i> Geliri Kaydet
+                        </button>
+                    </form>
+                </div>
+
+                <!-- GİDER & PERSONEL EKLEME FORMU -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-rose-600 px-5 py-3.5 flex items-center justify-between">
+                        <h2 class="text-white font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-minus-circle"></i> Gider / Personel Ödemesi Ekle
+                        </h2>
+                        <span class="text-xs text-rose-100 bg-rose-700/60 px-2.5 py-1 rounded">Kategoriye Özel Sayfa</span>
+                    </div>
+                    <form id="expenseForm" class="p-5 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Kategori Adı (Kendin Yaz) *</label>
+                                <input type="text" id="expCategory" list="categorySuggestions" placeholder="Örn: Kahve, Personel, Market..." required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                                <datalist id="categorySuggestions">
+                                    <option value="KAHVE">
+                                    <option value="PERSONEL ÖDEMELERİ">
+                                    <option value="MARKET & MALZEME">
+                                    <option value="FATURA & KİRA">
+                                </datalist>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Gider / Ürün Adı *</label>
+                                <input type="text" id="expName" placeholder="Örn: 5 kg Çekirdek Kahve / Ahmet Maaş" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tarih *</label>
+                                <input type="date" id="expDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Fiyat / Tutar (₺) *</label>
+                                <input type="number" step="0.01" min="0" id="expAmount" placeholder="Örn: 500" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Açıklama</label>
+                                <input type="text" id="expDesc" placeholder="Detay / Not..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-lg transition shadow-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Gideri Kategoriye Kaydet
+                        </button>
+                    </form>
                 </div>
             </div>
 
-            <!-- Seçili Sayfa Özeti -->
-            <div class="px-5 py-3 bg-blue-50/60 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <span class="text-xs font-bold uppercase text-slate-500">Görüntülenen Defter:</span>
-                    <span id="activeViewTitle" class="ml-1 text-sm font-extrabold text-blue-700">Tüm Hareketler</span>
+            <!-- ÖZEL KATEGORİ SAYFALARI VE DETAYLI LİSTELER -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="border-b border-slate-200 bg-slate-50 px-5 py-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                        <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-folder-open text-blue-600"></i> Kategori & Kasa Defterleri (Ayrı Sayfalar)
+                        </h3>
+                        <span class="text-xs text-slate-500">Her gider kategorisi kendi özel sayfasında tutulur, birbirine karışmaz.</span>
+                    </div>
+                    
+                    <!-- Dinamik Sekmeler (Kategoriler) -->
+                    <div id="categoryTabs" class="flex flex-wrap gap-2">
+                        <!-- JS ile doldurulacak -->
+                    </div>
                 </div>
-                <div class="flex items-center gap-4 text-sm">
-                    <span id="activeViewCount" class="text-slate-600 font-medium">0 Kayıt</span>
-                    <span id="activeViewTotal" class="font-extrabold text-slate-900 bg-white px-3 py-1 rounded-md border border-slate-200">Toplam: 0,00 ₺</span>
+
+                <!-- Seçili Sayfa Özeti -->
+                <div class="px-5 py-3 bg-blue-50/60 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase text-slate-500">Görüntülenen Defter:</span>
+                        <span id="activeViewTitle" class="ml-1 text-sm font-extrabold text-blue-700">Tüm Hareketler</span>
+                    </div>
+                    <div class="flex items-center gap-4 text-sm">
+                        <span id="activeViewCount" class="text-slate-600 font-medium">0 Kayıt</span>
+                        <span id="activeViewTotal" class="font-extrabold text-slate-900 bg-white px-3 py-1 rounded-md border border-slate-200">Toplam: 0,00 ₺</span>
+                    </div>
+                </div>
+
+                <!-- Kayıt Tablosu -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-bold">Tarih</th>
+                                <th class="py-3 px-4 font-bold">Tür / Kategori</th>
+                                <th class="py-3 px-4 font-bold">İşlem / Ürün Adı</th>
+                                <th class="py-3 px-4 font-bold">Açıklama</th>
+                                <th class="py-3 px-4 font-bold text-right">Tutar</th>
+                                <th class="py-3 px-4 font-bold text-center w-16">Sil</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody" class="divide-y divide-slate-200 text-sm">
+                            <tr>
+                                <td colspan="6" class="py-8 text-center text-slate-400">Veriler yükleniyor...</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
-            <!-- Kayıt Tablosu -->
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
-                            <th class="py-3 px-4 font-bold">Tarih</th>
-                            <th class="py-3 px-4 font-bold">Tür / Kategori</th>
-                            <th class="py-3 px-4 font-bold">İşlem / Ürün Adı</th>
-                            <th class="py-3 px-4 font-bold">Açıklama</th>
-                            <th class="py-3 px-4 font-bold text-right">Tutar</th>
-                            <th class="py-3 px-4 font-bold text-center w-16">Sil</th>
-                        </tr>
-                    </thead>
-                    <tbody id="recordsTableBody" class="divide-y divide-slate-200 text-sm">
-                        <tr>
-                            <td colspan="6" class="py-8 text-center text-slate-400">Veriler yükleniyor...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        </main>
+    </div>
 
-    </main>
+    <!-- ŞİFRE KONTROL SCRIPTI -->
+    <script>
+        const APP_PIN = "123456";
+        const SESSION_KEY = "deva_mdm_unlocked";
+
+        const lockScreen = document.getElementById("lockScreen");
+        const appWrapper = document.getElementById("appWrapper");
+        const pinForm = document.getElementById("pinForm");
+        const pinInput = document.getElementById("pinInput");
+        const pinError = document.getElementById("pinError");
+        const lockCard = document.getElementById("lockCard");
+
+        function unlockApp() {
+            sessionStorage.setItem(SESSION_KEY, "1");
+            lockScreen.classList.add("hidden");
+            appWrapper.classList.remove("hidden");
+            pinError.textContent = "";
+            pinInput.value = "";
+        }
+
+        window.lockApp = function () {
+            sessionStorage.removeItem(SESSION_KEY);
+            appWrapper.classList.add("hidden");
+            lockScreen.classList.remove("hidden");
+            pinError.textContent = "";
+            pinInput.value = "";
+            setTimeout(() => pinInput.focus(), 50);
+        };
+
+        pinForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (pinInput.value.trim() === APP_PIN) {
+                unlockApp();
+            } else {
+                pinError.textContent = "Hatalı şifre! Tekrar deneyin.";
+                pinInput.value = "";
+                pinInput.focus();
+                lockCard.classList.remove("shake");
+                void lockCard.offsetWidth;
+                lockCard.classList.add("shake");
+            }
+        });
+
+        if (sessionStorage.getItem(SESSION_KEY) === "1") {
+            unlockApp();
+        } else {
+            setTimeout(() => pinInput.focus(), 50);
+        }
+    </script>
 
     <!-- Firebase SDK (Modular v10) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // Senin Firebase Yapılandırman
         const firebaseConfig = {
             apiKey: "AIzaSyD8t0UN7jPj7f_AaDFpw86hy8P_sCUbsH4",
             authDomain: "ciro-8a7b1.firebaseapp.com",
@@ -265,35 +358,29 @@
             appId: "1:613226310059:web:f30dffb0eae4cb95348aee"
         };
 
-        // Firebase Başlatma
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const transactionsRef = collection(db, "deva_mdm_transactions");
 
-        // Uygulama Durumu (State)
         let allTransactions = [];
-        let currentPeriod = 'daily'; // daily, weekly, monthly, yearly, all
-        let selectedView = 'ALL'; // ALL, INCOME_CASH, INCOME_CARD, ALL_EXPENSES, veya spesifik kategori adı
+        let currentPeriod = 'daily';
+        let selectedView = 'ALL';
 
-        // Bugünün tarihini YYYY-MM-DD formatında al
         const getTodayStr = () => {
             const now = new Date();
             const offset = now.getTimezoneOffset() * 60000;
             return new Date(now - offset).toISOString().split('T')[0];
         };
 
-        // Sayfa yüklendiğinde tarih inputlarını bugüne ayarla
         const today = getTodayStr();
         document.getElementById('referenceDate').value = today;
         document.getElementById('incDate').value = today;
         document.getElementById('expDate').value = today;
 
-        // Para Formatlayıcı
         const formatCurrency = (num) => {
             return new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num) + ' ₺';
         };
 
-        // Tarih Formatlayıcı (DD.MM.YYYY)
         const formatDateTR = (dateStr) => {
             if (!dateStr) return '-';
             const parts = dateStr.split('-');
@@ -301,20 +388,17 @@
             return `${parts[2]}.${parts[1]}.${parts[0]}`;
         };
 
-        // Kategori İsmi Düzenleyici (İlk harfler büyük, boşluklar temiz)
         const normalizeCategory = (str) => {
             return str.trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr-TR');
         };
 
-        // Firestore Canlı Dinleyici
         const q = query(transactionsRef, orderBy("date", "desc"));
         onSnapshot(q, (snapshot) => {
             allTransactions = [];
             snapshot.forEach((docSnap) => {
                 allTransactions.push({ id: docSnap.id, ...docSnap.data() });
             });
-            
-            // Aynı tarihtekileri oluşturulma zamanına göre yeniden eskiye sırala
+
             allTransactions.sort((a, b) => {
                 if (b.date !== a.date) return b.date.localeCompare(a.date);
                 return (b.createdAt || 0) - (a.createdAt || 0);
@@ -334,7 +418,6 @@
             alert("Veritabanına bağlanılamadı! Lütfen Firebase Console -> Firestore Database -> Rules ayarının 'allow read, write: if true;' olduğundan emin olun.");
         });
 
-        // Gelir Formu Gönderimi
         document.getElementById('incomeForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const method = document.getElementById('incMethod').value;
@@ -351,7 +434,7 @@
             try {
                 await addDoc(transactionsRef, {
                     type: 'income',
-                    paymentMethod: method, // 'Nakit' veya 'Kart'
+                    paymentMethod: method,
                     category: method === 'Nakit' ? 'NAKİT GELİR' : 'KART GELİR',
                     name: method === 'Nakit' ? 'Nakit Kasa Girişi' : 'Kredi Kartı / POS Çekimi',
                     date: date,
@@ -369,7 +452,6 @@
             }
         });
 
-        // Gider Formu Gönderimi
         document.getElementById('expenseForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const rawCat = document.getElementById('expCategory').value;
@@ -395,10 +477,8 @@
                     description: desc || '-',
                     createdAt: Date.now()
                 });
-                
-                // Kullanıcının girdiği yeni kategoriyi otomatik olarak aktif sekme yap ki hemen görsün
+
                 selectedView = category;
-                
                 document.getElementById('expName').value = '';
                 document.getElementById('expAmount').value = '';
                 document.getElementById('expDesc').value = '';
@@ -410,7 +490,6 @@
             }
         });
 
-        // Kayıt Silme
         window.deleteRecord = async (id) => {
             if (!confirm("Bu kaydı kalıcı olarak silmek istediğinize emin misiniz?")) return;
             try {
@@ -420,7 +499,6 @@
             }
         };
 
-        // Dönem Filtresi Değiştirme
         window.setPeriod = (period) => {
             currentPeriod = period;
             document.querySelectorAll('.period-btn').forEach(btn => {
@@ -433,13 +511,11 @@
             window.renderDashboard();
         };
 
-        // Görünüm / Kategori Sekmesi Değiştirme
         window.setView = (viewName) => {
             selectedView = viewName;
             window.renderDashboard();
         };
 
-        // Tarih Aralığı Kontrolü (Günlük, Haftalık, Aylık, Yıllık)
         const isDateInPeriod = (itemDateStr, refDateStr, period) => {
             if (period === 'all') return true;
             if (!itemDateStr || !refDateStr) return false;
@@ -454,14 +530,13 @@
                 return itemDateStr.substring(0, 4) === refDateStr.substring(0, 4);
             }
             if (period === 'weekly') {
-                // Referans tarihin bulunduğu haftanın Pazartesi - Pazar aralığını bul
                 const ref = new Date(refDateStr + 'T00:00:00');
-                const day = ref.getDay(); // 0 Pazar, 1 Pazartesi
+                const day = ref.getDay();
                 const diffToMonday = day === 0 ? -6 : 1 - day;
-                
+
                 const monday = new Date(ref);
                 monday.setDate(ref.getDate() + diffToMonday);
-                
+
                 const sunday = new Date(monday);
                 sunday.setDate(monday.getDate() + 6);
 
@@ -471,36 +546,31 @@
             return true;
         };
 
-        // Otomatik tamamlama listesini mevcut kategorilerle güncelle
         const updateCategoryDatalist = () => {
             const datalist = document.getElementById('categorySuggestions');
             const defaultCats = ['KAHVE', 'PERSONEL ÖDEMELERİ', 'MARKET & MALZEME', 'FATURA & KİRA'];
             const existingCats = allTransactions
                 .filter(t => t.type === 'expense' && t.category)
                 .map(t => t.category);
-            
+
             const uniqueCats = [...new Set([...defaultCats, ...existingCats])];
             datalist.innerHTML = uniqueCats.map(c => `<option value="${c}">`).join('');
         };
 
-        // Ana Ekranı Çizdirme
         window.renderDashboard = () => {
             const refDate = document.getElementById('referenceDate').value || getTodayStr();
-            
-            // 1. Seçili zaman dilimine göre işlemleri filtrele
             const periodTransactions = allTransactions.filter(t => isDateInPeriod(t.date, refDate, currentPeriod));
 
-            // 2. Özet Rakamları Hesapla
             let cashIncome = 0;
             let cardIncome = 0;
             let totalExpense = 0;
 
             periodTransactions.forEach(t => {
                 if (t.type === 'income') {
-                    if (t.paymentMethod === 'Nakit') cashIncome += t.amount;
-                    else if (t.paymentMethod === 'Kart') cardIncome += t.amount;
+                    if (t.paymentMethod === 'Nakit') cashIncome += Number(t.amount) || 0;
+                    else if (t.paymentMethod === 'Kart') cardIncome += Number(t.amount) || 0;
                 } else if (t.type === 'expense') {
-                    totalExpense += t.amount;
+                    totalExpense += Number(t.amount) || 0;
                 }
             });
 
@@ -511,19 +581,17 @@
             document.getElementById('statCardIncome').textContent = formatCurrency(cardIncome);
             document.getElementById('statTotalIncome').textContent = formatCurrency(totalIncome);
             document.getElementById('statTotalExpense').textContent = formatCurrency(totalExpense);
-            
+
             const netEl = document.getElementById('statNetBalance');
             netEl.textContent = formatCurrency(netBalance);
             netEl.className = `text-2xl font-extrabold mt-2 ${netBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-            // 3. Dinamik Kategori Sekmelerini Oluştur (Tüm zamanlardaki mevcut gider kategorileri)
             const expenseCategories = [...new Set(
                 allTransactions
                     .filter(t => t.type === 'expense' && t.category)
                     .map(t => t.category)
             )].sort((a, b) => a.localeCompare(b, 'tr-TR'));
 
-            // Eğer seçili kategori silindiyse ALL'a dön
             if (!['ALL', 'INCOME_CASH', 'INCOME_CARD', 'ALL_EXPENSES', ...expenseCategories].includes(selectedView)) {
                 selectedView = 'ALL';
             }
@@ -540,94 +608,78 @@
                     <i class="fa-solid fa-credit-card"></i> Sadece Kart Gelirleri
                 </button>
                 <button onclick="setView('ALL_EXPENSES')" class="${selectedView === 'ALL_EXPENSES' ? 'bg-rose-600 text-white border-rose-600 shadow' : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border-rose-200'} px-3.5 py-2 rounded-lg text-xs font-bold border transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-receipt"></i> Tüm Giderler
+                    <i class="fa-solid fa-arrow-trend-down"></i> Tüm Giderler
                 </button>
             `;
 
-            // Kullanıcının oluşturduğu her özel kategori için ayrı sekme butonu
             expenseCategories.forEach(cat => {
                 const isActive = selectedView === cat;
+                const safeCat = cat.replace(/'/g, "\\'");
                 tabsHTML += `
-                    <button onclick="setView('${cat.replace(/'/g, "\\'")}')" class="${isActive ? 'cat-active' : 'bg-white text-slate-800 hover:bg-slate-100'} px-3.5 py-2 rounded-lg text-xs font-bold border border-slate-300 transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-folder text-amber-500"></i> ${cat}
+                    <button onclick="setView('${safeCat}')" class="${isActive ? 'cat-active' : 'bg-white text-slate-700 hover:bg-slate-100'} px-3.5 py-2 rounded-lg text-xs font-bold border border-slate-300 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-tag"></i> ${cat}
                     </button>
                 `;
             });
+
             tabsContainer.innerHTML = tabsHTML;
 
-            // 4. Seçili Sekmeye Göre Tablo Verilerini Filtrele
-            let filteredTableData = periodTransactions;
-            let viewTitle = "Tüm Gelir ve Giderler";
+            let filteredRecords = periodTransactions;
+            let viewTitle = "Tüm Hareketler";
 
             if (selectedView === 'INCOME_CASH') {
-                filteredTableData = periodTransactions.filter(t => t.type === 'income' && t.paymentMethod === 'Nakit');
-                viewTitle = "Nakit Kasa Gelirleri Defteri";
+                filteredRecords = periodTransactions.filter(t => t.type === 'income' && t.paymentMethod === 'Nakit');
+                viewTitle = "Sadece Nakit Gelirler";
             } else if (selectedView === 'INCOME_CARD') {
-                filteredTableData = periodTransactions.filter(t => t.type === 'income' && t.paymentMethod === 'Kart');
-                viewTitle = "Kredi Kartı / POS Gelirleri Defteri";
+                filteredRecords = periodTransactions.filter(t => t.type === 'income' && t.paymentMethod === 'Kart');
+                viewTitle = "Sadece Kart Gelirleri";
             } else if (selectedView === 'ALL_EXPENSES') {
-                filteredTableData = periodTransactions.filter(t => t.type === 'expense');
-                viewTitle = "Tüm Giderler (Genel Liste)";
+                filteredRecords = periodTransactions.filter(t => t.type === 'expense');
+                viewTitle = "Tüm Giderler";
             } else if (selectedView !== 'ALL') {
-                // Spesifik Kategori Sayfası (Örn: sadece KAHVE veya sadece PERSONEL)
-                filteredTableData = periodTransactions.filter(t => t.type === 'expense' && t.category === selectedView);
-                viewTitle = `📁 ${selectedView} Sayfası (Özel Defter)`;
+                filteredRecords = periodTransactions.filter(t => t.type === 'expense' && t.category === selectedView);
+                viewTitle = selectedView;
             }
 
-            // Seçili defterin toplam tutarını hesapla
-            let viewTotal = 0;
-            filteredTableData.forEach(t => {
-                if (selectedView === 'ALL') {
-                    viewTotal += (t.type === 'income' ? t.amount : -t.amount);
-                } else {
-                    viewTotal += t.amount;
-                }
-            });
-
+            const viewTotal = filteredRecords.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
             document.getElementById('activeViewTitle').textContent = viewTitle;
-            document.getElementById('activeViewCount').textContent = `${filteredTableData.length} Kayıt`;
-            document.getElementById('activeViewTotal').textContent = `${selectedView === 'ALL' ? 'Dönem Net:' : 'Sayfa Toplamı:'} ${formatCurrency(viewTotal)}`;
+            document.getElementById('activeViewCount').textContent = `${filteredRecords.length} Kayıt`;
+            document.getElementById('activeViewTotal').textContent = `Toplam: ${formatCurrency(viewTotal)}`;
 
-            // 5. Tabloyu Doldur
             const tbody = document.getElementById('recordsTableBody');
-            if (filteredTableData.length === 0) {
+            if (filteredRecords.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="py-10 text-center text-slate-400">
-                            <i class="fa-regular fa-folder-open text-3xl mb-2 block text-slate-300"></i>
-                            Seçili tarih aralığı ve kategori için henüz kayıt bulunmuyor.
-                        </td>
+                        <td colspan="6" class="py-8 text-center text-slate-400">Seçili dönem ve defter için kayıt bulunamadı.</td>
                     </tr>
                 `;
                 return;
             }
 
-            tbody.innerHTML = filteredTableData.map(item => {
+            tbody.innerHTML = filteredRecords.map(item => {
                 const isIncome = item.type === 'income';
-                const badgeClass = isIncome 
-                    ? (item.paymentMethod === 'Nakit' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-blue-100 text-blue-800 border-blue-200')
-                    : 'bg-rose-100 text-rose-800 border-rose-200';
-                
-                const amountClass = isIncome ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold';
-                const amountPrefix = isIncome ? '+' : '-';
+                const badgeClass = isIncome
+                    ? (item.paymentMethod === 'Nakit'
+                        ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+                        : 'bg-blue-100 text-blue-700 border-blue-200')
+                    : 'bg-rose-100 text-rose-700 border-rose-200';
+
+                const amountClass = isIncome ? 'text-emerald-600' : 'text-rose-600';
+                const sign = isIncome ? '+' : '-';
 
                 return `
                     <tr class="hover:bg-slate-50 transition">
-                        <td class="py-3 px-4 whitespace-nowrap font-semibold text-slate-700">
-                            <i class="fa-regular fa-calendar text-slate-400 mr-1.5"></i>${formatDateTR(item.date)}
-                        </td>
+                        <td class="py-3 px-4 font-medium text-slate-700 whitespace-nowrap">${formatDateTR(item.date)}</td>
                         <td class="py-3 px-4 whitespace-nowrap">
-                            <span class="px-2.5 py-1 rounded-md text-xs font-bold border ${badgeClass}">
-                                ${item.category}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeClass}">
+                                ${item.category || (isIncome ? 'GELİR' : 'GİDER')}
                             </span>
                         </td>
-                        <td class="py-3 px-4 font-semibold text-slate-800">${item.name}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${item.name || '-'}</td>
                         <td class="py-3 px-4 text-slate-500">${item.description || '-'}</td>
-                        <td class="py-3 px-4 whitespace-nowrap text-right ${amountClass}">
-                            ${amountPrefix}${formatCurrency(item.amount)}
-                        </td>
+                        <td class="py-3 px-4 font-extrabold text-right whitespace-nowrap ${amountClass}">${sign}${formatCurrency(Number(item.amount) || 0)}</td>
                         <td class="py-3 px-4 text-center">
-                            <button onclick="deleteRecord('${item.id}')" title="Kaydı Sil" class="text-slate-400 hover:text-rose-600 transition p-1">
+                            <button onclick="deleteRecord('${item.id}')" title="Kaydı Sil" class="text-slate-400 hover:text-rose-600 transition p-1.5 rounded-lg hover:bg-rose-50">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </td>
